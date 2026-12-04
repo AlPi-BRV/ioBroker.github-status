@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-04, Version 0.1.0 (erste Version, noch nicht von Alex getestet, noch nicht auf npm)
+Stand: 2026-12-04, Version 0.1.0 auf main und auf npm (von Alex installiert, läuft mit Token inkl. privatem Repo pam)
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 
@@ -10,6 +10,15 @@ Autor: Alexander Pietz <alex@1-5worlds.de>
 - Konfiguration wird erzeugt: `python3 tools/i18n_admin.py` (jsonConfig + 11 Sprachen)
 - Versionswechsel: io-package.json (version + news in 11 Sprachen), package.json, README-Changelog
 - package-lock.json ist aus ioBroker.violet übernommen (gleiche Abhängigkeiten); bei Bedarf mit `npm install` neu erzeugen
+
+## npm (neues Paket – Ablauf 2026-12-04)
+- Trusted Publishing geht erst, wenn das Paket auf npm existiert → erste Version von Hand:
+  auf dem Pi (Remote Desktop, kein Passkey dort): `git clone …`, `npm login --auth-type=web`, `npm publish`;
+  den angezeigten Link im Browser auf Alex' PC öffnen und mit Passkey bestätigen. Fehlversuche beim Login können zu einer 72-h-Sperre führen
+- 0.1.0 so veröffentlicht (davor Platzhalter 0.0.0-stage); bluefox als Maintainer eingeladen
+- Trusted Publisher (npm → Settings): GitHub Actions, AlPi-BRV / ioBroker.github-status / test-and-release.yml, Environment leer, „Allow npm publish“ an.
+  Noch NICHT angelegt: eine neue Konfiguration muss innerhalb von 2 Tagen einmal erfolgreich veröffentlichen, sonst verfällt sie → erst kurz vor dem nächsten Release anlegen
+- Der GitHub-Lauf „Test and Release“ für v0.1.0 ist gescheitert (ENEEDAUTH, kein Trusted Publisher) – egal, 0.1.0 ist von Hand veröffentlicht
 
 ## Grundsätze
 - Nur lesend – der Adapter ändert nichts auf GitHub
@@ -26,4 +35,5 @@ Autor: Alexander Pietz <alex@1-5worlds.de>
 
 ## Offen / zu prüfen
 - Ob `system.repositories` wirklich das Feld `stat` liefert – sonst greifen die Badges
-- Test auf Alex' ioBroker (Raspberry Pi), mit und ohne Token
+- Token für private Repos: fine-grained, All repositories UND Rechte Actions/Contents/Issues/Pull requests (read-only) – ohne Rechte bleiben private Repos unsichtbar (in README und Konfiguration beschrieben)
+- Aufnahme ins ioBroker-Repository (latest) noch offen
