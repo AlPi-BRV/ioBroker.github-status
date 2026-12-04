@@ -33,6 +33,7 @@ class GithubStatus extends utils.Adapter {
         this.busy = false;
         this.lastRun = 0;
         this.blockedUntil = 0;
+        this.tokenChecked = false;
         /** object ids created in this run of the adapter */
         this.created = new Set();
         /** adapter statistics cache: name → {time, data} */
@@ -151,6 +152,10 @@ class GithubStatus extends utils.Adapter {
         this.lastRun = Date.now();
         try {
             const all = await this.github.repos(this.owner);
+            if (!this.tokenChecked && this.config.token) {
+                this.tokenChecked = true;
+                this.checkToken(all);
+            }
             const repos = this.select(all).sort((a, b) => a.name.localeCompare(b.name));
             const infos = [];
             const fresh = [];
@@ -194,6 +199,31 @@ class GithubStatus extends utils.Adapter {
             }
             this.busy = false;
             this.schedule();
+        }
+    }
+
+    /**
+     * Hints in the log when the token cannot see private repositories.
+     *
+     * @param {any[]} all repositories from GitHub
+     */
+    checkToken(all) {
+        const login = this.github.login;
+        if (!login) {
+            return;
+        }
+        if (login.toLowerCase() !== this.owner.toLowerCase()) {
+            this.log.warn(
+                `The token belongs to "${login}", not to "${this.owner}" – only public repositories of "${this.owner}" are visible`,
+            );
+            return;
+        }
+        const priv = all.filter(r => r.private).length;
+        this.log.info(`Token of "${login}": ${all.length} repositories visible, ${priv} of them private`);
+        if (!priv && this.config.private !== false) {
+            this.log.info(
+                'The token sees no private repository. For a fine-grained token set "Repository access" on GitHub to "All repositories" (or select the private ones) with read access to Metadata, Issues, Pull requests, Actions and Contents',
+            );
         }
     }
 
