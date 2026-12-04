@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "news": {
+      "0.1.3": {
+        "en": "Tables (JSON and HTML) follow the order of the table in the configuration; loading the repositories keeps this order",
+        "de": "Tabellen (JSON und HTML) folgen der Reihenfolge der Tabelle in der Konfiguration; „Repositories laden“ behält diese Reihenfolge bei",
+        "ru": "Таблицы (JSON и HTML) следуют порядку таблицы в настройках; загрузка репозиториев сохраняет этот порядок",
+        "pt": "As tabelas (JSON e HTML) seguem a ordem da tabela na configuração; carregar os repositórios mantém essa ordem",
+        "nl": "Tabellen (JSON en HTML) volgen de volgorde van de tabel in de configuratie; repositories laden behoudt deze volgorde",
+        "fr": "Les tableaux (JSON et HTML) suivent l'ordre du tableau de la configuration ; le chargement des dépôts conserve cet ordre",
+        "it": "Le tabelle (JSON e HTML) seguono l'ordine della tabella nella configurazione; il caricamento dei repository mantiene quest'ordine",
+        "es": "Las tablas (JSON y HTML) siguen el orden de la tabla de la configuración; cargar los repositorios mantiene ese orden",
+        "pl": "Tabele (JSON i HTML) zachowują kolejność tabeli w konfiguracji; wczytywanie repozytoriów zachowuje tę kolejność",
+        "uk": "Таблиці (JSON і HTML) дотримуються порядку таблиці в налаштуваннях; завантаження репозиторіїв зберігає цей порядок",
+        "zh-cn": "表格（JSON 和 HTML）按配置中表格的顺序排列；载入仓库时保留该顺序"
+      },
       "0.1.2": {
         "en": "summary.json: new field downloadsLatest for repositories without installation count (option); missing values shown as dash instead of null",
         "de": "summary.json: neues Feld downloadsLatest bei Repositories ohne Installationszahl (Option); fehlende Werte als Strich statt null",

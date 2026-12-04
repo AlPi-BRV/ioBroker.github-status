@@ -37,7 +37,7 @@ Shows the state of your **GitHub repositories** in ioBroker – made for adapter
 | Do not count bots | issues/PRs of bots are counted separately in `botItems` and do not trigger "new activity" |
 | Statistics for ioBroker adapters | npm and ioBroker statistics, updated every 6 hours |
 | Which repositories | all (forks, archived and private ones selectable) or only the ones switched on in the table |
-| Table | optional: switch single repositories on/off, set the ioBroker adapter name (empty = automatic, `-` = none). The button "Load repositories into the table" fills it |
+| Table | optional: order of the repositories in the tables (arrows ↑↓), switch single repositories on/off, set the ioBroker adapter name (empty = automatic, `-` = none). The button "Load repositories into the table" fills it |
 
 ### Creating the GitHub token (needed for private repositories)
 
@@ -112,6 +112,10 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.3 (2026-12-04)
+- The tables (summary.json and summary.html) follow the order of the table in the configuration (arrows ↑↓); repositories that are not in the table follow alphabetically
+- "Load repositories into the table" keeps the order of the table and adds new repositories at the end
+
 ### 0.1.2 (2026-12-04)
 - summary.json: new field `downloadsLatest` (downloads of the latest release) for repositories without installation count, can be switched off in the configuration
 - summary.json: missing values are shown as dash (–) instead of `null`

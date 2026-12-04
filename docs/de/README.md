@@ -35,7 +35,7 @@ Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adap
 | Bots nicht mitzählen | Issues/PRs von Bots stehen getrennt in `botItems` und lösen keine „neue Aktivität“ aus |
 | Statistik für ioBroker-Adapter | npm- und ioBroker-Statistik, Aktualisierung alle 6 Stunden |
 | Welche Repositories | alle (Forks, archivierte und private wählbar) oder nur die in der Tabelle eingeschalteten |
-| Tabelle | optional: einzelne Repositories aus-/einschalten, ioBroker-Adapternamen festlegen (leer = automatisch, `-` = keiner). Der Knopf „Repositories in die Tabelle laden“ füllt sie |
+| Tabelle | optional: Reihenfolge der Repositories in den Tabellen (Pfeile ↑↓), einzelne Repositories aus-/einschalten, ioBroker-Adapternamen festlegen (leer = automatisch, `-` = keiner). Der Knopf „Repositories in die Tabelle laden“ füllt sie |
 
 ### GitHub-Token anlegen (nötig für private Repositories)
 

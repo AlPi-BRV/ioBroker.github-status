@@ -15,6 +15,7 @@ const { RateLimitError } = require('./lib/http');
 const { Stats, parseCount, fromRepositories, adapterNameOf } = require('./lib/stats');
 const { REPO_STATES, SUMMARY_STATES, CHANNELS, TOP, common } = require('./lib/datapoints');
 const { summaryRows, summaryHtml } = require('./lib/render');
+const { sortByTable } = require('./lib/order');
 
 const MIN_INTERVAL = 5; // minutes
 const MIN_INTERVAL_NO_TOKEN = 15; // minutes (60 requests per hour without token)
@@ -156,7 +157,7 @@ class GithubStatus extends utils.Adapter {
                 this.tokenChecked = true;
                 this.checkToken(all);
             }
-            const repos = this.select(all).sort((a, b) => a.name.localeCompare(b.name));
+            const repos = sortByTable(this.select(all), this.config.list);
             const infos = [];
             const fresh = [];
             for (const repo of repos) {
@@ -547,7 +548,7 @@ class GithubStatus extends utils.Adapter {
                 }
                 const token = msg.token !== undefined ? String(msg.token) : this.config.token;
                 const gh = new GitHub({ token, timeout: 15000 });
-                const all = (await gh.repos(owner)).sort((a, b) => a.name.localeCompare(b.name));
+                const all = sortByTable(await gh.repos(owner), msg.list);
                 const old = new Map(
                     (Array.isArray(msg.list) ? msg.list : []).map(r => [String(r.repo).toLowerCase(), r]),
                 );

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.github-status",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Status of your GitHub repositories in ioBroker: open issues and pull requests, releases and downloads, CI, npm downloads and adapter installations",
   "author": {
     "name": "Alexander Pietz",

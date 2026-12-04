@@ -6,6 +6,7 @@ const { GitHub, combineRuns, isBot } = require('../lib/github');
 const { badgeValue, parseCount, fromRepositories, adapterNameOf, Stats } = require('../lib/stats');
 const { summaryHtml, summaryRows } = require('../lib/render');
 const { REPO_STATES, SUMMARY_STATES } = require('../lib/datapoints');
+const { sortByTable } = require('../lib/order');
 
 /**
  * Fake fetch: routes → body (function or value); records the requests.
@@ -314,6 +315,28 @@ describe('lib/render', () => {
         assert.strictEqual(rows[0].downloadsLatest, '–');
         assert.strictEqual(rows[1].downloadsLatest, 21);
         assert.strictEqual(rows[2].downloadsLatest, 0);
+    });
+});
+
+describe('lib/order', () => {
+    it('keeps the order of the table, others alphabetically behind', () => {
+        const repos = ['pam', 'ioBroker.violet', 'zeta', 'fronius-display', 'alpha', 'violet-display'].map(name => ({
+            name,
+        }));
+        const list = [
+            { repo: 'fronius-display' },
+            { repo: 'violet-display' },
+            { repo: 'ioBroker.Violet' },
+            { repo: 'pam' },
+        ];
+        assert.deepStrictEqual(
+            sortByTable(repos, list).map(r => r.name),
+            ['fronius-display', 'violet-display', 'ioBroker.violet', 'pam', 'alpha', 'zeta'],
+        );
+        assert.deepStrictEqual(
+            sortByTable(repos, undefined).map(r => r.name),
+            ['alpha', 'fronius-display', 'ioBroker.violet', 'pam', 'violet-display', 'zeta'],
+        );
     });
 });
 
