@@ -81,4 +81,4 @@ Einzelwerte (z. B. `repos.ioBroker_violet.issues`) gehen mit jedem Zahlen-Widget
 
 ## Installation
 
-Solange der Adapter nicht im ioBroker-Repository ist: im Admin unter „Adapter“ → „Aus eigener URL installieren“ → `https://github.com/AlPi-BRV/ioBroker.github-status`
+Den Adapter im ioBroker-Admin unter **Adapter** installieren.

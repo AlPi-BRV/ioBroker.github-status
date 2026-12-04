@@ -83,7 +83,7 @@ Single values (e.g. `repos.ioBroker_violet.issues`) can be used with every numbe
 
 ## Installation
 
-Until the adapter is in the ioBroker repository: in the admin under "Adapters" → "Install from custom URL" → `https://github.com/AlPi-BRV/ioBroker.github-status`
+Install the adapter in the ioBroker admin under **Adapters**.
 
 ## Changelog
 

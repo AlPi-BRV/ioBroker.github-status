@@ -88,11 +88,11 @@ class GithubStatus extends utils.Adapter {
 
     schedule() {
         this.timer && this.clearTimeout(this.timer);
-        let wait = this.interval * 60 * 1000;
+        let delay = this.interval * 60 * 1000;
         if (this.blockedUntil > Date.now()) {
-            wait = Math.max(wait, this.blockedUntil - Date.now() + 5000);
+            delay = Math.max(delay, this.blockedUntil - Date.now() + 5000);
         }
-        this.timer = this.setTimeout(() => this.poll(), wait);
+        this.timer = this.setTimeout(() => this.poll(), delay);
     }
 
     /** Selection from the table in the configuration: repo name (lower case) → row */
