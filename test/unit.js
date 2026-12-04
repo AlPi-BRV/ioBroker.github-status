@@ -291,6 +291,11 @@ describe('lib/render', () => {
         assert.strictEqual(rows[0].installed, 42);
         assert.strictEqual(rows[0].newest, '#5 Bug');
         assert.ok(!('downloadsLatest' in rows[0]));
+        const empty = summaryRows([{ ...info, adapter: null, release: { downloads: 0 } }])[0];
+        assert.strictEqual(empty.installed, '–');
+        assert.strictEqual(empty.release, '–');
+        assert.strictEqual(empty.releaseDate, '–');
+        assert.strictEqual(empty.downloads, 0);
     });
 
     it('adds downloadsLatest only where no installation count exists', () => {
@@ -306,7 +311,7 @@ describe('lib/render', () => {
             release: { ...info.release, downloadsLatest: 0 },
         };
         const rows = summaryRows([info, esp, notListed], { downloadsLatest: true });
-        assert.strictEqual(rows[0].downloadsLatest, null);
+        assert.strictEqual(rows[0].downloadsLatest, '–');
         assert.strictEqual(rows[1].downloadsLatest, 21);
         assert.strictEqual(rows[2].downloadsLatest, 0);
     });

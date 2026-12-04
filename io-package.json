@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "news": {
+      "0.1.2": {
+        "en": "summary.json: new field downloadsLatest for repositories without installation count (option); missing values shown as dash instead of null",
+        "de": "summary.json: neues Feld downloadsLatest bei Repositories ohne Installationszahl (Option); fehlende Werte als Strich statt null",
+        "ru": "summary.json: новое поле downloadsLatest для репозиториев без числа установок (опция); отсутствующие значения показаны прочерком вместо null",
+        "pt": "summary.json: novo campo downloadsLatest para repositórios sem número de instalações (opção); valores em falta mostrados como traço em vez de null",
+        "nl": "summary.json: nieuw veld downloadsLatest voor repositories zonder aantal installaties (optie); ontbrekende waarden als streepje in plaats van null",
+        "fr": "summary.json : nouveau champ downloadsLatest pour les dépôts sans nombre d'installations (option) ; valeurs manquantes affichées par un tiret au lieu de null",
+        "it": "summary.json: nuovo campo downloadsLatest per i repository senza numero di installazioni (opzione); valori mancanti mostrati con un trattino invece di null",
+        "es": "summary.json: nuevo campo downloadsLatest para repositorios sin número de instalaciones (opción); valores ausentes como guion en lugar de null",
+        "pl": "summary.json: nowe pole downloadsLatest dla repozytoriów bez liczby instalacji (opcja); brakujące wartości jako kreska zamiast null",
+        "uk": "summary.json: нове поле downloadsLatest для репозиторіїв без кількості встановлень (опція); відсутні значення показано рискою замість null",
+        "zh-cn": "summary.json：无安装数的仓库新增字段 downloadsLatest（可选）；缺失值显示为短横线而非 null"
+      },
       "0.1.1": {
         "en": "Log shows how many (private) repositories the token sees and which GitHub setting is missing; guide for creating the token in README and configuration",
         "de": "Log zeigt, wie viele (private) Repositories der Token sieht und welche GitHub-Einstellung fehlt; Anleitung zum Anlegen des Tokens in README und Konfiguration",
