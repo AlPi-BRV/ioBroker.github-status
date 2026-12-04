@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "news": {
+      "0.1.1": {
+        "en": "Log shows how many (private) repositories the token sees and which GitHub setting is missing; guide for creating the token in README and configuration",
+        "de": "Log zeigt, wie viele (private) Repositories der Token sieht und welche GitHub-Einstellung fehlt; Anleitung zum Anlegen des Tokens in README und Konfiguration",
+        "ru": "Журнал показывает, сколько (приватных) репозиториев видит токен и какой настройки GitHub не хватает; инструкция по созданию токена в README и настройках",
+        "pt": "O registo mostra quantos repositórios (privados) o token vê e que definição do GitHub falta; guia para criar o token no README e na configuração",
+        "nl": "Log toont hoeveel (privé-)repositories de token ziet en welke GitHub-instelling ontbreekt; handleiding voor het aanmaken van de token in README en configuratie",
+        "fr": "Le journal indique combien de dépôts (privés) le jeton voit et quel réglage GitHub manque ; guide de création du jeton dans le README et la configuration",
+        "it": "Il log mostra quanti repository (privati) vede il token e quale impostazione GitHub manca; guida per creare il token nel README e nella configurazione",
+        "es": "El registro muestra cuántos repositorios (privados) ve el token y qué ajuste de GitHub falta; guía para crear el token en el README y la configuración",
+        "pl": "Log pokazuje, ile (prywatnych) repozytoriów widzi token i którego ustawienia GitHub brakuje; instrukcja tworzenia tokena w README i konfiguracji",
+        "uk": "Журнал показує, скільки (приватних) репозиторіїв бачить токен і якого налаштування GitHub бракує; інструкція зі створення токена в README та налаштуваннях",
+        "zh-cn": "日志显示令牌可见的（私有）仓库数量以及缺少哪项 GitHub 设置；README 和配置中提供创建令牌的说明"
+      },
       "0.1.0": {
         "en": "First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads and adapter installations of your GitHub repositories; summary table for VIS",
         "de": "Erste Version: offene Issues und Pull-Requests, Releases mit Downloads, GitHub Actions, npm-Downloads und Adapter-Installationen deiner GitHub-Repositories; Übersichtstabelle für VIS",

@@ -112,6 +112,11 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.1 (2026-12-04)
+- The log shows after the start how many repositories the token sees and how many of them are private; if it sees no private repository, the log says which setting on GitHub is missing. A token of another user gives a warning
+- Guide for creating the token (fine-grained, permissions needed for private repositories) in the README and in the configuration
+- Repository checker: no own wait variable, no installation from GitHub in the README
+
 ### 0.1.0 (2026-12-04)
 - First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads, adapter installations and stable version; summary as JSON and HTML table for VIS; notification on new issues/PRs
 
