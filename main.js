@@ -400,7 +400,10 @@ class GithubStatus extends utils.Adapter {
      */
     async cleanup(ids) {
         const prefix = `${this.namespace}.repos.`;
-        const objs = await this.getObjectViewAsync('system', 'channel', { startkey: prefix, endkey: `${prefix}\u9999` });
+        const objs = await this.getObjectViewAsync('system', 'channel', {
+            startkey: prefix,
+            endkey: `${prefix}\u9999`,
+        });
         for (const row of objs.rows) {
             const rest = row.id.substring(prefix.length);
             if (rest.includes('.') || ids.includes(rest)) {

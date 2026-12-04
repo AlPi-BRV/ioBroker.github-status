@@ -1,6 +1,7 @@
 'use strict';
 // Unit tests of the helper modules with simulated API answers (no network needed)
 const assert = require('node:assert');
+const { describe, it } = require('mocha');
 const { GitHub, combineRuns, isBot } = require('../lib/github');
 const { badgeValue, parseCount, fromRepositories, adapterNameOf, Stats } = require('../lib/stats');
 const { summaryHtml, summaryRows } = require('../lib/render');
