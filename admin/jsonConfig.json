@@ -1,0 +1,225 @@
+{
+  "i18n": true,
+  "type": "tabs",
+  "items": {
+    "tabGithub": {
+      "type": "panel",
+      "label": "GitHub",
+      "items": {
+        "hdrAccount": {
+          "type": "header",
+          "text": "GitHub account",
+          "size": 3
+        },
+        "owner": {
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "type": "text",
+          "label": "GitHub user or organisation",
+          "placeholder": "e.g. ioBroker"
+        },
+        "token": {
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "type": "password",
+          "label": "Personal access token (optional)",
+          "repeat": false,
+          "visible": true,
+          "newLine": true,
+          "help": "Without token only public repositories and 60 requests per hour. With token 5000 requests per hour and private repositories. Read-only rights are enough."
+        },
+        "tokenLink": {
+          "type": "staticLink",
+          "text": "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)",
+          "href": "https://github.com/settings/personal-access-tokens/new",
+          "newLine": true,
+          "button": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "interval": {
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "type": "number",
+          "label": "Update interval (minutes)",
+          "min": 5,
+          "max": 1440,
+          "newLine": true,
+          "help": "At least 5 minutes, without token at least 15 minutes"
+        },
+        "timeout": {
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "type": "number",
+          "label": "Timeout per request (seconds)",
+          "min": 3,
+          "max": 120
+        },
+        "hdrOptions": {
+          "type": "header",
+          "text": "Options",
+          "size": 3
+        },
+        "ignoreBots": {
+          "type": "checkbox",
+          "label": "Do not count issues and pull requests from bots (e.g. Dependabot)",
+          "help": "They are counted separately in botItems and do not trigger \"new activity\"",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "adapterStats": {
+          "type": "checkbox",
+          "label": "Statistics for ioBroker adapters (npm downloads, installations, stable version)",
+          "help": "Repositories named ioBroker.<name> are detected automatically; updated every 6 hours",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        }
+      }
+    },
+    "tabRepos": {
+      "type": "panel",
+      "label": "Repositories",
+      "items": {
+        "mode": {
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "type": "select",
+          "label": "Which repositories",
+          "help": "New repositories appear automatically",
+          "options": [
+            {
+              "label": "All (except the ones switched off in the table)",
+              "value": "all"
+            },
+            {
+              "label": "Only the ones switched on in the table",
+              "value": "list"
+            }
+          ]
+        },
+        "forks": {
+          "type": "checkbox",
+          "label": "Include forks",
+          "newLine": true,
+          "hidden": "data.mode === 'list'",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "archived": {
+          "type": "checkbox",
+          "label": "Include archived repositories",
+          "hidden": "data.mode === 'list'",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "private": {
+          "type": "checkbox",
+          "label": "Include private repositories (needs a token)",
+          "hidden": "data.mode === 'list'",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "loadRepos": {
+          "type": "sendTo",
+          "label": "Load repositories into the table",
+          "command": "loadRepos",
+          "variant": "outlined",
+          "useNative": true,
+          "showProcess": true,
+          "jsonData": "{\"owner\": \"${data.owner}\", \"token\": \"${data.token}\", \"list\": ${JSON.stringify(data.list || [])}}",
+          "help": "Existing settings in the table are kept. The instance must be running.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "hintTable": {
+          "type": "staticText",
+          "text": "Table is optional: only needed to switch repositories off or on, or to set the adapter name.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "list": {
+          "type": "table",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "items": [
+            {
+              "type": "text",
+              "attr": "repo",
+              "title": "Repository",
+              "width": "35%",
+              "filter": true,
+              "sort": true
+            },
+            {
+              "type": "checkbox",
+              "attr": "show",
+              "title": "Show",
+              "width": "10%",
+              "default": true
+            },
+            {
+              "type": "text",
+              "attr": "adapter",
+              "title": "ioBroker adapter name",
+              "tooltip": "empty = automatic, - = no adapter statistics",
+              "width": "25%"
+            },
+            {
+              "type": "text",
+              "attr": "info",
+              "title": "Info",
+              "width": "30%",
+              "readOnly": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

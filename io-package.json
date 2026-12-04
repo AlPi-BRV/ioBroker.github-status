@@ -1,0 +1,278 @@
+{
+  "common": {
+    "name": "github-status",
+    "version": "0.1.0",
+    "news": {
+      "0.1.0": {
+        "en": "First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads and adapter installations of your GitHub repositories; summary table for VIS",
+        "de": "Erste Version: offene Issues und Pull-Requests, Releases mit Downloads, GitHub Actions, npm-Downloads und Adapter-Installationen deiner GitHub-Repositories; Übersichtstabelle für VIS",
+        "ru": "Первая версия: открытые задачи и pull request, релизы с загрузками, GitHub Actions, загрузки npm и установки адаптеров ваших репозиториев GitHub; сводная таблица для VIS",
+        "pt": "Primeira versão: issues e pull requests abertos, releases com downloads, GitHub Actions, downloads npm e instalações de adaptadores dos seus repositórios GitHub; tabela resumo para VIS",
+        "nl": "Eerste versie: open issues en pull requests, releases met downloads, GitHub Actions, npm-downloads en adapterinstallaties van je GitHub-repositories; overzichtstabel voor VIS",
+        "fr": "Première version : issues et pull requests ouvertes, versions avec téléchargements, GitHub Actions, téléchargements npm et installations d'adaptateurs de vos dépôts GitHub ; tableau récapitulatif pour VIS",
+        "it": "Prima versione: issue e pull request aperte, release con download, GitHub Actions, download npm e installazioni degli adattatori dei tuoi repository GitHub; tabella riepilogativa per VIS",
+        "es": "Primera versión: issues y pull requests abiertas, versiones con descargas, GitHub Actions, descargas npm e instalaciones de adaptadores de tus repositorios GitHub; tabla resumen para VIS",
+        "pl": "Pierwsza wersja: otwarte zgłoszenia i pull requesty, wydania z pobraniami, GitHub Actions, pobrania npm i instalacje adapterów Twoich repozytoriów GitHub; tabela podsumowania dla VIS",
+        "uk": "Перша версія: відкриті задачі та pull request, релізи із завантаженнями, GitHub Actions, завантаження npm і встановлення адаптерів ваших репозиторіїв GitHub; зведена таблиця для VIS",
+        "zh-cn": "首个版本：GitHub 仓库的未关闭 issue 和拉取请求、发布及下载量、GitHub Actions、npm 下载量和适配器安装数；VIS 汇总表"
+      }
+    },
+    "titleLang": {
+      "en": "GitHub status",
+      "de": "GitHub-Status",
+      "ru": "Статус GitHub",
+      "pt": "Estado do GitHub",
+      "nl": "GitHub-status",
+      "fr": "Statut GitHub",
+      "it": "Stato GitHub",
+      "es": "Estado de GitHub",
+      "pl": "Status GitHub",
+      "uk": "Статус GitHub",
+      "zh-cn": "GitHub 状态"
+    },
+    "desc": {
+      "en": "Status of your GitHub repositories: open issues and pull requests, releases, GitHub Actions, npm downloads and adapter installations",
+      "de": "Status deiner GitHub-Repositories: offene Issues und Pull-Requests, Releases, GitHub Actions, npm-Downloads und Adapter-Installationen",
+      "ru": "Состояние ваших репозиториев GitHub: открытые задачи и pull request, релизы, GitHub Actions, загрузки npm и установки адаптеров",
+      "pt": "Estado dos seus repositórios GitHub: issues e pull requests abertos, releases, GitHub Actions, downloads npm e instalações de adaptadores",
+      "nl": "Status van je GitHub-repositories: open issues en pull requests, releases, GitHub Actions, npm-downloads en adapterinstallaties",
+      "fr": "État de vos dépôts GitHub : issues et pull requests ouvertes, versions, GitHub Actions, téléchargements npm et installations d'adaptateurs",
+      "it": "Stato dei tuoi repository GitHub: issue e pull request aperte, release, GitHub Actions, download npm e installazioni degli adattatori",
+      "es": "Estado de tus repositorios GitHub: issues y pull requests abiertas, versiones, GitHub Actions, descargas npm e instalaciones de adaptadores",
+      "pl": "Stan Twoich repozytoriów GitHub: otwarte zgłoszenia i pull requesty, wydania, GitHub Actions, pobrania npm i instalacje adapterów",
+      "uk": "Стан ваших репозиторіїв GitHub: відкриті задачі та pull request, релізи, GitHub Actions, завантаження npm і встановлення адаптерів",
+      "zh-cn": "你的 GitHub 仓库状态：未关闭的 issue 和拉取请求、发布、GitHub Actions、npm 下载量和适配器安装数"
+    },
+    "authors": [
+      "Alexander Pietz <alex@1-5worlds.de>"
+    ],
+    "keywords": [
+      "github",
+      "repository",
+      "issues",
+      "pull requests",
+      "releases",
+      "statistics"
+    ],
+    "platform": "Javascript/Node.js",
+    "icon": "github-status.png",
+    "extIcon": "https://raw.githubusercontent.com/AlPi-BRV/ioBroker.github-status/main/admin/github-status.png",
+    "readme": "https://github.com/AlPi-BRV/ioBroker.github-status/blob/main/README.md",
+    "loglevel": "info",
+    "mode": "daemon",
+    "type": "misc-data",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "enabled": true,
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ],
+    "messagebox": true,
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
+    "tier": 3
+  },
+  "encryptedNative": [
+    "token"
+  ],
+  "protectedNative": [
+    "token"
+  ],
+  "native": {
+    "owner": "",
+    "token": "",
+    "interval": 30,
+    "timeout": 15,
+    "mode": "all",
+    "forks": false,
+    "archived": false,
+    "private": true,
+    "ignoreBots": false,
+    "adapterStats": true,
+    "list": []
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": {
+          "en": "Connected to GitHub",
+          "de": "Verbindung zu GitHub",
+          "ru": "Подключено к GitHub",
+          "pt": "Ligado ao GitHub",
+          "nl": "Verbonden met GitHub",
+          "fr": "Connecté à GitHub",
+          "it": "Connesso a GitHub",
+          "es": "Conectado a GitHub",
+          "pl": "Połączono z GitHub",
+          "uk": "Підключено до GitHub",
+          "zh-cn": "已连接 GitHub"
+        },
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.lastUpdate",
+      "type": "state",
+      "common": {
+        "role": "value.time",
+        "name": {
+          "en": "Last successful update",
+          "de": "Letzter erfolgreicher Abruf",
+          "ru": "Последнее успешное обновление",
+          "pt": "Última atualização bem-sucedida",
+          "nl": "Laatste geslaagde update",
+          "fr": "Dernière mise à jour réussie",
+          "it": "Ultimo aggiornamento riuscito",
+          "es": "Última actualización correcta",
+          "pl": "Ostatnia udana aktualizacja",
+          "uk": "Останнє успішне оновлення",
+          "zh-cn": "上次成功更新"
+        },
+        "type": "number",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.lastError",
+      "type": "state",
+      "common": {
+        "role": "text",
+        "name": {
+          "en": "Last error",
+          "de": "Letzter Fehler",
+          "ru": "Последняя ошибка",
+          "pt": "Último erro",
+          "nl": "Laatste fout",
+          "fr": "Dernière erreur",
+          "it": "Ultimo errore",
+          "es": "Último error",
+          "pl": "Ostatni błąd",
+          "uk": "Остання помилка",
+          "zh-cn": "上次错误"
+        },
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.rateLimit",
+      "type": "state",
+      "common": {
+        "role": "value",
+        "name": {
+          "en": "Remaining GitHub requests this hour",
+          "de": "Verbleibende GitHub-Anfragen in dieser Stunde",
+          "ru": "Оставшиеся запросы GitHub в этот час",
+          "pt": "Pedidos GitHub restantes nesta hora",
+          "nl": "Resterende GitHub-verzoeken dit uur",
+          "fr": "Requêtes GitHub restantes cette heure",
+          "it": "Richieste GitHub rimanenti in quest'ora",
+          "es": "Solicitudes de GitHub restantes en esta hora",
+          "pl": "Pozostałe zapytania GitHub w tej godzinie",
+          "uk": "Залишок запитів GitHub у цю годину",
+          "zh-cn": "本小时剩余 GitHub 请求数"
+        },
+        "type": "number",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.refresh",
+      "type": "state",
+      "common": {
+        "role": "button",
+        "name": {
+          "en": "Update now",
+          "de": "Jetzt aktualisieren",
+          "ru": "Обновить сейчас",
+          "pt": "Atualizar agora",
+          "nl": "Nu bijwerken",
+          "fr": "Mettre à jour maintenant",
+          "it": "Aggiorna ora",
+          "es": "Actualizar ahora",
+          "pl": "Aktualizuj teraz",
+          "uk": "Оновити зараз",
+          "zh-cn": "立即更新"
+        },
+        "type": "boolean",
+        "read": false,
+        "write": true,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.knownItems",
+      "type": "state",
+      "common": {
+        "role": "json",
+        "name": {
+          "en": "Known open issues / pull requests (internal)",
+          "de": "Bekannte offene Issues / Pull-Requests (intern)",
+          "ru": "Известные открытые задачи / pull request (внутр.)",
+          "pt": "Issues / pull requests abertos conhecidos (interno)",
+          "nl": "Bekende open issues / pull requests (intern)",
+          "fr": "Issues / pull requests ouvertes connues (interne)",
+          "it": "Issue / pull request aperte note (interno)",
+          "es": "Issues / pull requests abiertas conocidas (interno)",
+          "pl": "Znane otwarte zgłoszenia / pull requesty (wewn.)",
+          "uk": "Відомі відкриті задачі / pull request (внутр.)",
+          "zh-cn": "已知的未关闭 issue / 拉取请求（内部）"
+        },
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": "{}"
+      },
+      "native": {}
+    }
+  ]
+}

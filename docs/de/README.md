@@ -1,0 +1,84 @@
+<img src="../../admin/github-status.png" alt="GitHub-Status" width="96" align="right">
+
+# ioBroker.github-status – Anleitung
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.github-status.svg)](https://www.npmjs.com/package/iobroker.github-status)
+[![Number of Installations](https://iobroker.live/badges/github-status-installed.svg)](https://www.iobroker.net/#de/adapters)
+[![Test and Release](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml)
+
+Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adapter-Entwickler und alle, die Projekte auf GitHub veröffentlichen.
+
+🇬🇧 [English README](../../README.md) · Änderungen: [Changelog](../../README.md#changelog)
+
+## Funktionen
+
+- **Offene Issues und Pull-Requests** je Repository, neuester Eintrag; Bots (Dependabot, ioBroker-Bot …) auf Wunsch getrennt gezählt
+- **Meldung bei neuen Issues / Pull-Requests**: `summary.newActivity` wird `true` (z. B. für Telegram, Alexa oder ein Signal in der VIS), quittieren durch Setzen auf `false`
+- **Releases**: neueste Version mit Datum, Anzahl Releases, **Downloads der Release-Dateien** (z. B. Firmware bei ESP-Projekten)
+- **GitHub Actions**: Ergebnis des neuesten Laufs jedes Workflows auf dem Standard-Branch (`success`, `failure`, `running`)
+- **ioBroker-Adapter** (Repositories mit dem Namen `ioBroker.<name>`, automatisch erkannt):
+  Version und Downloads auf **npm**, **aktive Installationen** und die Version im **Stable-Repository**
+- **Zusammenfassung** über alle Repositories und fertige **HTML-Tabelle für die VIS**
+- Neue Repositories erscheinen automatisch, gelöschte verschwinden
+- Nur lesend – der Adapter ändert nichts auf GitHub
+
+## Konfiguration
+
+| Einstellung | Bedeutung |
+|---|---|
+| GitHub-Benutzer oder Organisation | z. B. `ioBroker` oder der eigene Benutzername |
+| Persönlicher Zugriffstoken | optional. Ohne Token: nur öffentliche Repositories und 60 Anfragen pro Stunde. Mit Token: 5000 Anfragen pro Stunde und private Repositories. Ein **fine-grained Token mit Nur-Lese-Rechten** (Metadata, Issues, Pull requests, Actions, Contents) reicht |
+| Abfrage-Intervall | in Minuten, mindestens 5 (ohne Token mindestens 15) |
+| Bots nicht mitzählen | Issues/PRs von Bots stehen getrennt in `botItems` und lösen keine „neue Aktivität“ aus |
+| Statistik für ioBroker-Adapter | npm- und ioBroker-Statistik, Aktualisierung alle 6 Stunden |
+| Welche Repositories | alle (Forks, archivierte und private wählbar) oder nur die in der Tabelle eingeschalteten |
+| Tabelle | optional: einzelne Repositories aus-/einschalten, ioBroker-Adapternamen festlegen (leer = automatisch, `-` = keiner). Der Knopf „Repositories in die Tabelle laden“ füllt sie |
+
+### Anfragen
+
+Je Repository und Abfrage sind 3 Anfragen nötig (Issues/PRs, Releases, Workflow-Läufe), dazu eine für die Liste der Repositories.
+Unveränderte Antworten erkennt der Adapter am ETag – mit Token zählen sie nicht gegen das Limit.
+Die verbleibenden Anfragen stehen in `info.rateLimit`. Ist das Limit erreicht, wartet der Adapter bis zum Zurücksetzen.
+
+## Datenpunkte
+
+`github-status.0.repos.<Repository>` (Punkte im Namen werden zu `_`, z. B. `ioBroker_violet`):
+
+| Datenpunkt | Inhalt |
+|---|---|
+| `issues`, `pulls` | offene Issues / Pull-Requests |
+| `botItems` | offene Issues/PRs von Bots |
+| `newestItem` | neuester offener Eintrag, z. B. `Issue #12 Absturz beim Start` |
+| `stars`, `forks`, `lastPush`, `private`, `archived`, `description`, `url` | Daten des Repositories |
+| `release.version`, `release.date`, `release.url`, `release.count` | neuestes Release (Vorabversionen nur, wenn es kein anderes gibt) |
+| `release.downloads`, `release.downloadsLatest` | Downloads der Dateien aller Releases / des neuesten Releases |
+| `ci.status`, `ci.failed`, `ci.date`, `ci.url` | GitHub Actions: Gesamtstatus, fehlgeschlagene Workflows, Link |
+| `adapter.name`, `adapter.npm`, `adapter.npmWeek`, `adapter.npmMonth` | ioBroker-Adapter: Version und Downloads auf npm |
+| `adapter.installed`, `adapter.stable`, `adapter.latest` | aktive Installationen, Version im Stable- / Latest-Repository |
+| `json` | alle Werte des Repositories als JSON |
+
+`github-status.0.summary`:
+
+| Datenpunkt | Inhalt |
+|---|---|
+| `repos`, `issues`, `pulls`, `stars`, `downloads`, `installed`, `npmWeek` | Summen über alle Repositories |
+| `ciFailed` | Anzahl Repositories mit fehlgeschlagenen Workflows |
+| `newActivity` | `true` bei neuen Issues/PRs – zum Quittieren auf `false` setzen |
+| `newActivityText` | die neuen Einträge (einer pro Zeile) |
+| `json` | Tabelle aller Repositories (für JSON-Tabellen-Widgets) |
+| `html` | fertige Tabelle für die VIS |
+
+`info.refresh` (Knopf) aktualisiert sofort, `info.lastError` zeigt den letzten Fehler.
+
+## VIS
+
+Am schnellsten: Widget **„basic – String (unescaped)“** mit der Objekt-ID `github-status.0.summary.html`.
+Die Tabelle hat keinen eigenen Hintergrund und übernimmt die Schriftfarbe des Widgets – passt also zu hellen und dunklen Views.
+Issues erscheinen orange, Pull-Requests blau, fehlgeschlagene Workflows rot; eine Stable-Version, die älter ist als die Version auf npm, ist orange.
+
+Einzelwerte (z. B. `repos.ioBroker_violet.issues`) gehen mit jedem Zahlen-Widget,
+`summary.newActivity` z. B. für ein Signalbild oder ein Benachrichtigungsskript.
+
+## Installation
+
+Solange der Adapter nicht im ioBroker-Repository ist: im Admin unter „Adapter“ → „Aus eigener URL installieren“ → `https://github.com/AlPi-BRV/ioBroker.github-status`

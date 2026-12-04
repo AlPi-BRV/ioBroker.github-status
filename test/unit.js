@@ -1,0 +1,302 @@
+'use strict';
+// Unit tests of the helper modules with simulated API answers (no network needed)
+const assert = require('node:assert');
+const { GitHub, combineRuns, isBot } = require('../lib/github');
+const { badgeValue, parseCount, fromRepositories, adapterNameOf, Stats } = require('../lib/stats');
+const { summaryHtml, summaryRows } = require('../lib/render');
+const { REPO_STATES, SUMMARY_STATES } = require('../lib/datapoints');
+
+/**
+ * Fake fetch: routes → body (function or value); records the requests.
+ *
+ * @param {Record<string, any>} routes path (without host) → answer
+ */
+function fakeFetch(routes) {
+    const calls = [];
+    const fn = async (url, opts) => {
+        calls.push({ url, headers: opts.headers });
+        const u = new URL(url);
+        const key = u.pathname + u.search;
+        const route = routes[key] !== undefined ? routes[key] : routes[u.pathname];
+        let status = 200;
+        let body = route;
+        const headers = new Map([
+            ['x-ratelimit-remaining', '4999'],
+            ['x-ratelimit-limit', '5000'],
+            ['x-ratelimit-reset', '2000000000'],
+        ]);
+        if (typeof route === 'function') {
+            const r = route(opts);
+            status = r.status || 200;
+            body = r.body;
+            Object.entries(r.headers || {}).forEach(([k, v]) => headers.set(k, v));
+        } else if (route === undefined) {
+            status = 404;
+            body = { message: 'Not Found' };
+        }
+        return {
+            status,
+            ok: status >= 200 && status < 300,
+            headers: { forEach: cb => headers.forEach((v, k) => cb(v, k)) },
+            json: async () => body,
+            text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+        };
+    };
+    fn.calls = calls;
+    return fn;
+}
+
+describe('lib/github', () => {
+    it('counts issues and pull requests from one endpoint', async () => {
+        const f = fakeFetch({
+            '/repos/me/a/issues': [
+                {
+                    number: 3,
+                    title: 'Bump x',
+                    pull_request: {},
+                    user: { login: 'dependabot[bot]', type: 'Bot' },
+                    created_at: '2026-12-03T10:00:00Z',
+                },
+                {
+                    number: 2,
+                    title: 'Crash',
+                    user: { login: 'someone', type: 'User' },
+                    created_at: '2026-12-02T10:00:00Z',
+                },
+            ],
+        });
+        const gh = new GitHub({ fetch: f });
+        const items = await gh.openItems('me/a');
+        assert.strictEqual(items.length, 2);
+        assert.strictEqual(items.filter(i => i.pr).length, 1);
+        assert.strictEqual(items[0].bot, true);
+        assert.strictEqual(items[1].bot, false);
+    });
+
+    it('follows the Link header for more than 100 items', async () => {
+        const page1 = Array.from({ length: 100 }, (_, i) => ({
+            number: 200 - i,
+            title: `t${i}`,
+            user: { login: 'u' },
+        }));
+        const f = fakeFetch({
+            '/repos/me/a/issues?state=open&per_page=100&sort=created&direction=desc': () => ({
+                body: page1,
+                headers: { link: '<https://api.github.com/repos/me/a/issues?page=2>; rel="next"' },
+            }),
+            '/repos/me/a/issues?page=2': [{ number: 1, title: 'last', user: { login: 'u' } }],
+        });
+        const items = await new GitHub({ fetch: f }).openItems('me/a');
+        assert.strictEqual(items.length, 101);
+    });
+
+    it('sums release downloads and picks the newest stable release', async () => {
+        const f = fakeFetch({
+            '/repos/me/a/releases': [
+                {
+                    tag_name: 'v2.0.0-beta',
+                    prerelease: true,
+                    published_at: '2026-12-01T00:00:00Z',
+                    assets: [{ download_count: 5 }],
+                },
+                {
+                    tag_name: 'v1.1.0',
+                    published_at: '2026-11-01T00:00:00Z',
+                    assets: [{ download_count: 10 }, { download_count: 3 }],
+                },
+                { tag_name: 'v1.0.0', published_at: '2026-10-01T00:00:00Z', assets: [{ download_count: 20 }] },
+                { tag_name: 'v3', draft: true, assets: [{ download_count: 99 }] },
+            ],
+        });
+        const r = await new GitHub({ fetch: f }).releases('me/a');
+        assert.strictEqual(r.latest.version, 'v1.1.0');
+        assert.strictEqual(r.downloads, 38);
+        assert.strictEqual(r.downloadsLatest, 13);
+        assert.strictEqual(r.count, 3);
+    });
+
+    it('returns empty values when releases/actions do not exist', async () => {
+        const gh = new GitHub({ fetch: fakeFetch({}) });
+        const r = await gh.releases('me/x');
+        assert.strictEqual(r.latest, null);
+        assert.strictEqual(r.downloads, 0);
+        assert.deepStrictEqual(await gh.ci('me/x', 'main'), { status: 'none', date: null, url: '', failed: [] });
+    });
+
+    it('uses the ETag cache (304)', async () => {
+        let n = 0;
+        const f = fakeFetch({
+            '/repos/me/a/releases': opts => {
+                n++;
+                if (opts.headers['If-None-Match'] === '"abc"') {
+                    return { status: 304, body: null };
+                }
+                return {
+                    body: [{ tag_name: 'v1', published_at: '2026-01-01T00:00:00Z', assets: [] }],
+                    headers: { etag: '"abc"' },
+                };
+            },
+        });
+        const gh = new GitHub({ fetch: f });
+        await gh.releases('me/a');
+        const r = await gh.releases('me/a');
+        assert.strictEqual(n, 2);
+        assert.strictEqual(r.latest.version, 'v1');
+        assert.strictEqual(gh.http.stats.notModified, 1);
+    });
+
+    it('throws a RateLimitError with reset time', async () => {
+        const f = fakeFetch({
+            '/users/me': () => ({
+                status: 403,
+                body: { message: 'API rate limit exceeded' },
+                headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '2000000000' },
+            }),
+        });
+        await assert.rejects(
+            new GitHub({ fetch: f }).repos('me'),
+            e => e.name === 'RateLimitError' && e.reset === 2000000000000,
+        );
+    });
+
+    it('lists private repositories with a token of the same user', async () => {
+        const f = fakeFetch({
+            '/user': { login: 'Me' },
+            '/user/repos': [{ name: 'a', private: true }],
+        });
+        const repos = await new GitHub({ fetch: f, token: 'x' }).repos('me');
+        assert.strictEqual(repos.length, 1);
+        assert.strictEqual(f.calls[0].headers.Authorization, 'Bearer x');
+    });
+
+    it('combines workflow runs', () => {
+        const runs = [
+            {
+                workflow_id: 1,
+                name: 'Test',
+                status: 'completed',
+                conclusion: 'failure',
+                updated_at: '2026-12-02T00:00:00Z',
+                html_url: 'u1',
+            },
+            {
+                workflow_id: 2,
+                name: 'Check',
+                status: 'completed',
+                conclusion: 'success',
+                updated_at: '2026-12-01T00:00:00Z',
+            },
+            {
+                workflow_id: 1,
+                name: 'Test',
+                status: 'completed',
+                conclusion: 'success',
+                updated_at: '2026-11-30T00:00:00Z',
+            },
+            { workflow_id: 3, name: 'Automerge', status: 'completed', conclusion: 'skipped' },
+        ];
+        const ci = combineRuns(runs);
+        assert.strictEqual(ci.status, 'failure');
+        assert.deepStrictEqual(ci.failed, ['Test']);
+        assert.strictEqual(ci.url, 'u1');
+        assert.strictEqual(combineRuns(runs.slice(1)).status, 'success');
+        assert.strictEqual(
+            combineRuns([{ workflow_id: 1, status: 'in_progress', conclusion: null }]).status,
+            'running',
+        );
+    });
+
+    it('detects bots', () => {
+        assert.ok(isBot({ login: 'dependabot[bot]', type: 'Bot' }));
+        assert.ok(isBot({ login: 'ioBroker-Bot', type: 'User' }));
+        assert.ok(isBot({ login: 'ioBrokerChecker', type: 'User' }));
+        assert.ok(!isBot({ login: 'AlPi-BRV', type: 'User' }));
+    });
+});
+
+describe('lib/stats', () => {
+    it('reads badge values', () => {
+        const svg =
+            '<svg><text x="1">installed</text><text x="2">installed</text><text x="3">1.2k</text><text>1.2k</text></svg>';
+        assert.strictEqual(badgeValue(svg), '1.2k');
+        assert.strictEqual(parseCount('1.2k'), 1200);
+        assert.strictEqual(parseCount('345'), 345);
+        assert.strictEqual(parseCount('unknown'), null);
+        assert.strictEqual(badgeValue('<svg><text>stable</text><text>unknown</text></svg>'), null);
+    });
+
+    it('reads the own repository data', () => {
+        const obj = {
+            native: {
+                repositories: {
+                    stable: { json: { _repoInfo: { stable: true }, violet: { version: '0.7.0', stat: 40 } } },
+                    beta: { json: { _repoInfo: { stable: false }, violet: { version: '0.8.0', stat: 42 } } },
+                },
+            },
+        };
+        assert.deepStrictEqual(fromRepositories(obj, 'violet'), { installed: 42, stable: '0.7.0', latest: '0.8.0' });
+        assert.deepStrictEqual(fromRepositories(obj, 'other'), { installed: null, stable: null, latest: null });
+        assert.deepStrictEqual(fromRepositories(null, 'x'), { installed: null, stable: null, latest: null });
+    });
+
+    it('detects adapter names', () => {
+        assert.strictEqual(adapterNameOf('ioBroker.violet'), 'violet');
+        assert.strictEqual(adapterNameOf('ioBroker.github-status'), 'github-status');
+        assert.strictEqual(adapterNameOf('ioBroker.repositories'), 'repositories');
+        assert.strictEqual(adapterNameOf('violet-display'), null);
+    });
+
+    it('reads npm data and returns null for unknown packages', async () => {
+        const f = fakeFetch({
+            '/iobroker.violet/latest': { version: '0.8.0' },
+            '/downloads/point/last-week/iobroker.violet': { downloads: 77 },
+            '/downloads/point/last-month/iobroker.violet': { downloads: 300 },
+        });
+        const s = new Stats({ fetch: f });
+        assert.deepStrictEqual(await s.npm('iobroker.violet'), { version: '0.8.0', week: 77, month: 300 });
+        assert.strictEqual(await s.npm('iobroker.nothing'), null);
+    });
+});
+
+describe('lib/render', () => {
+    const info = {
+        name: 'ioBroker.violet',
+        url: 'https://github.com/x/ioBroker.violet',
+        private: false,
+        issues: 2,
+        pulls: 0,
+        stars: 3,
+        release: { version: 'v0.8.0', date: Date.UTC(2026, 10, 7), url: 'r', downloads: 0 },
+        ci: { status: 'failure', failed: ['Test <x>'], url: 'c' },
+        adapter: { name: 'violet', installed: 42, stable: '0.7.0', npm: '0.8.0', npmWeek: 77 },
+        newest: { number: 5, title: 'Bug' },
+    };
+
+    it('builds the HTML table and escapes texts', () => {
+        const html = summaryHtml([info, { ...info, name: '<b>x</b>', adapter: null }], {
+            lang: 'de',
+            time: Date.now(),
+        });
+        assert.ok(html.includes('ioBroker.violet'));
+        assert.ok(html.includes('Fehler'));
+        assert.ok(html.includes('&lt;b&gt;x&lt;/b&gt;'));
+        assert.ok(!html.includes('<b>x</b>'));
+        assert.ok(html.includes('Test &lt;x&gt;'));
+        assert.ok(!html.includes('Downloads')); // no release downloads → no column
+    });
+
+    it('builds the JSON rows', () => {
+        const rows = summaryRows([info]);
+        assert.strictEqual(rows[0].installed, 42);
+        assert.strictEqual(rows[0].newest, '#5 Bug');
+    });
+});
+
+describe('lib/datapoints', () => {
+    it('has names in all 11 languages', () => {
+        for (const [id, def] of Object.entries({ ...REPO_STATES, ...SUMMARY_STATES })) {
+            assert.strictEqual(def.names.length, 11, id);
+            assert.ok(def.type && def.role, id);
+        }
+    });
+});

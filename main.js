@@ -1,0 +1,550 @@
+'use strict';
+
+/*
+ * ioBroker.github-status – status of your GitHub repositories in ioBroker
+ * - open issues and pull requests, newest entry, notification on new entries
+ * - releases with download counts, state of GitHub Actions
+ * - for ioBroker adapters: npm downloads/version, active installations and stable version
+ * - summary as JSON and as ready-made HTML table for VIS
+ * Only reads – never changes anything on GitHub.
+ */
+
+const utils = require('@iobroker/adapter-core');
+const { GitHub } = require('./lib/github');
+const { RateLimitError } = require('./lib/http');
+const { Stats, parseCount, fromRepositories, adapterNameOf } = require('./lib/stats');
+const { REPO_STATES, SUMMARY_STATES, CHANNELS, TOP, common } = require('./lib/datapoints');
+const { summaryRows, summaryHtml } = require('./lib/render');
+
+const MIN_INTERVAL = 5; // minutes
+const MIN_INTERVAL_NO_TOKEN = 15; // minutes (60 requests per hour without token)
+const REFRESH_PAUSE = 60 * 1000; // manual refresh at most once per minute
+const STATS_INTERVAL = 6 * 60 * 60 * 1000; // npm/ioBroker statistics change slowly
+
+class GithubStatus extends utils.Adapter {
+    /** @param {Partial<utils.AdapterOptions>} [options] adapter options */
+    constructor(options) {
+        super({ ...options, name: 'github-status' });
+        this.on('ready', this.onReady.bind(this));
+        this.on('stateChange', this.onStateChange.bind(this));
+        this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
+        this.timer = null;
+        this.busy = false;
+        this.lastRun = 0;
+        this.blockedUntil = 0;
+        /** object ids created in this run of the adapter */
+        this.created = new Set();
+        /** adapter statistics cache: name → {time, data} */
+        this.statsCache = new Map();
+        /** known open issue/PR numbers per repository (for "new activity") */
+        this.known = {};
+        this.language = 'en';
+    }
+
+    async onReady() {
+        const c = this.config;
+        this.owner = String(c.owner || '').trim();
+        this.interval = Math.max(Number(c.interval) || 30, c.token ? MIN_INTERVAL : MIN_INTERVAL_NO_TOKEN);
+        if (!c.token && Number(c.interval) < MIN_INTERVAL_NO_TOKEN) {
+            this.log.warn(
+                `Without a GitHub token the interval is at least ${MIN_INTERVAL_NO_TOKEN} minutes (GitHub allows only 60 requests per hour without token)`,
+            );
+        }
+        const timeout = Math.max(Number(c.timeout) || 15, 3) * 1000;
+        this.github = new GitHub({
+            token: c.token || '',
+            timeout,
+            userAgent: `ioBroker.github-status/${this.version}`,
+        });
+        this.stats = new Stats({ timeout });
+
+        try {
+            const sys = await this.getForeignObjectAsync('system.config');
+            this.language = sys && sys.common && sys.common.language === 'de' ? 'de' : 'en';
+        } catch {
+            // default en
+        }
+        try {
+            const st = await this.getStateAsync('info.knownItems');
+            this.known = st && st.val ? JSON.parse(String(st.val)) : {};
+        } catch {
+            this.known = {};
+        }
+
+        await this.setStateAsync('info.connection', false, true);
+        if (!this.owner) {
+            this.log.error('Please enter a GitHub user or organisation in the configuration');
+            await this.setStateAsync('info.lastError', 'No GitHub user configured', true);
+            return;
+        }
+        this.subscribeStates('summary.newActivity');
+        this.subscribeStates('info.refresh');
+        this.log.info(
+            `Watching repositories of "${this.owner}" every ${this.interval} min ${c.token ? 'with' : 'without'} token`,
+        );
+        await this.poll();
+    }
+
+    schedule() {
+        this.timer && this.clearTimeout(this.timer);
+        let wait = this.interval * 60 * 1000;
+        if (this.blockedUntil > Date.now()) {
+            wait = Math.max(wait, this.blockedUntil - Date.now() + 5000);
+        }
+        this.timer = this.setTimeout(() => this.poll(), wait);
+    }
+
+    /** Selection from the table in the configuration: repo name (lower case) → row */
+    tableRows() {
+        const rows = new Map();
+        for (const r of Array.isArray(this.config.list) ? this.config.list : []) {
+            if (r && r.repo) {
+                rows.set(String(r.repo).trim().toLowerCase(), r);
+            }
+        }
+        return rows;
+    }
+
+    /**
+     * Which repositories are shown.
+     *
+     * @param {any[]} all repositories from GitHub
+     * @returns {any[]} selected repositories
+     */
+    select(all) {
+        const c = this.config;
+        const rows = this.tableRows();
+        return all.filter(r => {
+            const row = rows.get(r.name.toLowerCase());
+            if (c.mode === 'list') {
+                return !!row && row.show !== false;
+            }
+            if (row && row.show === false) {
+                return false;
+            }
+            if (row && row.show) {
+                return true; // explicitly wanted, also forks/archived
+            }
+            if (r.fork && !c.forks) {
+                return false;
+            }
+            if (r.archived && !c.archived) {
+                return false;
+            }
+            if (r.private && c.private === false) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    async poll() {
+        if (this.busy) {
+            return;
+        }
+        if (this.blockedUntil > Date.now()) {
+            this.schedule();
+            return;
+        }
+        this.busy = true;
+        this.lastRun = Date.now();
+        try {
+            const all = await this.github.repos(this.owner);
+            const repos = this.select(all).sort((a, b) => a.name.localeCompare(b.name));
+            const infos = [];
+            const fresh = [];
+            for (const repo of repos) {
+                try {
+                    const info = await this.collect(repo);
+                    infos.push(info);
+                    await this.writeRepo(info);
+                    fresh.push(...this.newItems(info));
+                } catch (e) {
+                    if (e instanceof RateLimitError) {
+                        throw e;
+                    }
+                    this.log.warn(`${repo.full_name}: ${e.message}`);
+                }
+            }
+            await this.cleanup(infos.map(i => i.id));
+            await this.writeSummary(infos, fresh);
+            await this.setStateAsync('info.knownItems', JSON.stringify(this.known), true);
+            await this.setStateAsync('info.connection', true, true);
+            await this.setStateAsync('info.lastUpdate', Date.now(), true);
+            await this.setStateAsync('info.lastError', '', true);
+            const h = this.github.http.stats;
+            this.log.debug(
+                `${infos.length} repositories updated, ${h.requests} requests so far (${h.notModified} unchanged)`,
+            );
+        } catch (e) {
+            if (e instanceof RateLimitError) {
+                this.blockedUntil = e.reset;
+                this.log.warn(
+                    `${e.message} – ${this.config.token ? '' : 'a GitHub token raises the limit. '}Next try after the reset.`,
+                );
+            } else {
+                this.log.error(`Update failed: ${e.message}`);
+            }
+            await this.setStateAsync('info.connection', false, true);
+            await this.setStateAsync('info.lastError', e.message, true);
+        } finally {
+            if (this.github.rate.remaining !== null) {
+                await this.setStateAsync('info.rateLimit', this.github.rate.remaining, true);
+            }
+            this.busy = false;
+            this.schedule();
+        }
+    }
+
+    /**
+     * All values of one repository.
+     *
+     * @param {any} repo repository from the GitHub list
+     * @returns {Promise<any>} info
+     */
+    async collect(repo) {
+        const full = repo.full_name;
+        const [items, release, ci] = await Promise.all([
+            this.github.openItems(full),
+            this.github.releases(full),
+            repo.archived
+                ? Promise.resolve({ status: 'none', date: null, url: '', failed: [] })
+                : this.github.ci(full, repo.default_branch || 'main'),
+        ]);
+        const ignoreBots = !!this.config.ignoreBots;
+        const counted = ignoreBots ? items.filter(i => !i.bot) : items;
+        const newest = counted[0] || null;
+        const info = {
+            id: repo.name.replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_'),
+            name: repo.name,
+            full,
+            url: repo.html_url,
+            description: repo.description || '',
+            private: !!repo.private,
+            archived: !!repo.archived,
+            fork: !!repo.fork,
+            stars: repo.stargazers_count || 0,
+            forks: repo.forks_count || 0,
+            issues: counted.filter(i => !i.pr).length,
+            pulls: counted.filter(i => i.pr).length,
+            botItems: items.filter(i => i.bot).length,
+            items: counted.map(i => i.number),
+            itemTitles: Object.fromEntries(counted.map(i => [i.number, { title: i.title, pr: i.pr }])),
+            newest: newest ? { number: newest.number, title: newest.title, url: newest.url, pr: newest.pr } : null,
+            lastPush: Date.parse(repo.pushed_at) || null,
+            release,
+            ci,
+            adapter: null,
+        };
+
+        const row = this.tableRows().get(repo.name.toLowerCase());
+        const custom = row && String(row.adapter || '').trim();
+        const name = custom === '-' ? null : (custom || adapterNameOf(repo.name) || '').toLowerCase() || null;
+        if (name && this.config.adapterStats !== false && !repo.private) {
+            info.adapter = await this.adapterStats(name);
+        }
+        return info;
+    }
+
+    /**
+     * npm and ioBroker statistics (cached for some hours).
+     *
+     * @param {string} name adapter name
+     * @returns {Promise<any>} statistics
+     */
+    async adapterStats(name) {
+        const cached = this.statsCache.get(name);
+        if (cached && Date.now() - cached.time < STATS_INTERVAL) {
+            return cached.data;
+        }
+        const data = { name, installed: null, stable: null, latest: null, npm: null, npmWeek: null, npmMonth: null };
+        try {
+            const npm = await this.stats.npm(`iobroker.${name}`);
+            if (npm) {
+                data.npm = npm.version;
+                data.npmWeek = npm.week;
+                data.npmMonth = npm.month;
+            }
+        } catch (e) {
+            this.log.debug(`npm ${name}: ${e.message}`);
+        }
+        try {
+            const repoObj = await this.getForeignObjectAsync('system.repositories');
+            Object.assign(
+                data,
+                Object.fromEntries(Object.entries(fromRepositories(repoObj, name)).filter(([, v]) => v !== null)),
+            );
+        } catch (e) {
+            this.log.debug(`system.repositories: ${e.message}`);
+        }
+        try {
+            if (data.installed === null) {
+                data.installed = parseCount(await this.stats.badge(name, 'installed'));
+            }
+            if (data.stable === null) {
+                const v = await this.stats.badge(name, 'stable');
+                data.stable = v && /^v?\d+\.\d+/.test(v) ? v.replace(/^v/, '') : null;
+            }
+        } catch (e) {
+            this.log.debug(`iobroker.live ${name}: ${e.message}`);
+        }
+        this.statsCache.set(name, { time: Date.now(), data });
+        return data;
+    }
+
+    /**
+     * New open issues/PRs since the last run (not on the first run for a repository).
+     *
+     * @param {any} info repository info
+     * @returns {string[]} texts
+     */
+    newItems(info) {
+        const before = this.known[info.full];
+        this.known[info.full] = info.items;
+        if (!Array.isArray(before)) {
+            return [];
+        }
+        return info.items
+            .filter(n => !before.includes(n))
+            .map(n => {
+                const t = info.itemTitles[n];
+                return `${info.name}: ${t.pr ? 'PR' : 'Issue'} #${n} ${t.title}`;
+            });
+    }
+
+    /**
+     * Create an object once per adapter run (names are updated on every start).
+     *
+     * @param {string} id relative id
+     * @param {'channel'|'state'} type object type
+     * @param {any} commonObj common
+     */
+    async ensure(id, type, commonObj) {
+        if (this.created.has(id)) {
+            return;
+        }
+        await this.extendObjectAsync(id, { type, common: commonObj, native: {} });
+        this.created.add(id);
+    }
+
+    /**
+     * @param {string} id relative id
+     * @param {any} def definition
+     * @param {any} val value
+     */
+    async put(id, def, val) {
+        await this.ensure(id, 'state', common(def));
+        await this.setStateChangedAsync(id, { val: val === undefined ? null : val, ack: true });
+    }
+
+    /** @param {any} info repository info */
+    async writeRepo(info) {
+        const base = `repos.${info.id}`;
+        await this.ensure('repos', 'channel', { name: TOP.repos });
+        await this.ensure(base, 'channel', { name: info.full });
+        await this.ensure(`${base}.release`, 'channel', { name: CHANNELS.release });
+        await this.ensure(`${base}.ci`, 'channel', { name: CHANNELS.ci });
+
+        const values = {
+            name: info.name,
+            url: info.url,
+            description: info.description,
+            private: info.private,
+            archived: info.archived,
+            stars: info.stars,
+            forks: info.forks,
+            issues: info.issues,
+            pulls: info.pulls,
+            botItems: info.botItems,
+            newestItem: info.newest
+                ? `${info.newest.pr ? 'PR' : 'Issue'} #${info.newest.number} ${info.newest.title}`
+                : '',
+            lastPush: info.lastPush,
+            'release.version': info.release.latest ? info.release.latest.version : '',
+            'release.date': info.release.latest ? info.release.latest.date : null,
+            'release.url': info.release.latest ? info.release.latest.url : '',
+            'release.count': info.release.count,
+            'release.downloads': info.release.downloads,
+            'release.downloadsLatest': info.release.downloadsLatest,
+            'ci.status': info.ci.status,
+            'ci.failed': info.ci.failed.join(', '),
+            'ci.date': info.ci.date,
+            'ci.url': info.ci.url,
+        };
+        if (info.adapter) {
+            await this.ensure(`${base}.adapter`, 'channel', { name: CHANNELS.adapter });
+            Object.assign(values, {
+                'adapter.name': info.adapter.name,
+                'adapter.installed': info.adapter.installed,
+                'adapter.stable': info.adapter.stable || '',
+                'adapter.latest': info.adapter.latest || '',
+                'adapter.npm': info.adapter.npm || '',
+                'adapter.npmWeek': info.adapter.npmWeek,
+                'adapter.npmMonth': info.adapter.npmMonth,
+            });
+        }
+        for (const [key, val] of Object.entries(values)) {
+            await this.put(`${base}.${key}`, REPO_STATES[key], val);
+        }
+        const json = { ...info };
+        delete json.items;
+        delete json.itemTitles;
+        await this.put(`${base}.json`, REPO_STATES.json, JSON.stringify(json));
+    }
+
+    /**
+     * Remove repositories that are no longer selected or no longer exist.
+     *
+     * @param {string[]} ids current repository ids
+     */
+    async cleanup(ids) {
+        const prefix = `${this.namespace}.repos.`;
+        const objs = await this.getObjectViewAsync('system', 'channel', { startkey: prefix, endkey: `${prefix}香` });
+        for (const row of objs.rows) {
+            const rest = row.id.substring(prefix.length);
+            if (rest.includes('.') || ids.includes(rest)) {
+                continue;
+            }
+            this.log.info(`Repository ${rest} is no longer watched – data points removed`);
+            await this.delObjectAsync(`repos.${rest}`, { recursive: true });
+            for (const id of [...this.created]) {
+                if (id === `repos.${rest}` || id.startsWith(`repos.${rest}.`)) {
+                    this.created.delete(id);
+                }
+            }
+        }
+        // forget known items of repositories that are gone
+        const fulls = new Set(Object.keys(this.known));
+        for (const full of fulls) {
+            const id = full.split('/')[1].replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_');
+            if (!ids.includes(id)) {
+                delete this.known[full];
+            }
+        }
+    }
+
+    /**
+     * @param {any[]} infos repository infos
+     * @param {string[]} fresh texts of new issues/PRs
+     */
+    async writeSummary(infos, fresh) {
+        await this.ensure('summary', 'channel', { name: TOP.summary });
+        const sum = f => infos.reduce((s, i) => s + (f(i) || 0), 0);
+        const rows = infos.map(i => ({
+            ...i,
+            release: { ...(i.release.latest || {}), downloads: i.release.downloads },
+        }));
+        const values = {
+            repos: infos.length,
+            issues: sum(i => i.issues),
+            pulls: sum(i => i.pulls),
+            stars: sum(i => i.stars),
+            downloads: sum(i => i.release.downloads),
+            installed: sum(i => i.adapter && i.adapter.installed),
+            npmWeek: sum(i => i.adapter && i.adapter.npmWeek),
+            ciFailed: infos.filter(i => i.ci.status === 'failure').length,
+            json: JSON.stringify(summaryRows(rows)),
+            html: summaryHtml(rows, { lang: this.language, time: Date.now() }),
+        };
+        for (const [key, val] of Object.entries(values)) {
+            await this.put(`summary.${key}`, SUMMARY_STATES[key], val);
+        }
+        await this.ensure('summary.newActivity', 'state', common(SUMMARY_STATES.newActivity));
+        await this.ensure('summary.newActivityText', 'state', common(SUMMARY_STATES.newActivityText));
+        if (!(await this.getStateAsync('summary.newActivity'))) {
+            await this.setStateAsync('summary.newActivity', false, true);
+            await this.setStateAsync('summary.newActivityText', '', true);
+        }
+        if (fresh.length) {
+            const old = await this.getStateAsync('summary.newActivity');
+            const oldText = await this.getStateAsync('summary.newActivityText');
+            const keep = old && old.val && oldText && oldText.val ? String(oldText.val).split('\n') : [];
+            const text = [...keep, ...fresh].slice(-20).join('\n');
+            this.log.info(`New on GitHub: ${fresh.join(' | ')}`);
+            await this.setStateAsync('summary.newActivityText', text, true);
+            await this.setStateAsync('summary.newActivity', true, true);
+        }
+    }
+
+    /**
+     * @param {string} id state id
+     * @param {ioBroker.State | null | undefined} state state
+     */
+    async onStateChange(id, state) {
+        if (!state || state.ack) {
+            return;
+        }
+        if (id === `${this.namespace}.summary.newActivity`) {
+            const val = !!state.val;
+            await this.setStateAsync('summary.newActivity', val, true);
+            if (!val) {
+                await this.setStateAsync('summary.newActivityText', '', true);
+            }
+        } else if (id === `${this.namespace}.info.refresh` && state.val) {
+            await this.setStateAsync('info.refresh', false, true);
+            if (Date.now() - this.lastRun < REFRESH_PAUSE) {
+                this.log.info('Refresh ignored – the last update was less than a minute ago');
+                return;
+            }
+            this.statsCache.clear();
+            await this.poll();
+        }
+    }
+
+    /**
+     * Button "Load repositories" in the configuration: fills the table.
+     *
+     * @param {ioBroker.Message} obj message
+     */
+    async onMessage(obj) {
+        if (!obj || !obj.command || !obj.callback) {
+            return;
+        }
+        if (obj.command === 'loadRepos') {
+            const msg = /** @type {any} */ (obj.message) || {};
+            const owner = String(msg.owner || this.config.owner || '').trim();
+            try {
+                if (!owner) {
+                    throw new Error('No GitHub user entered');
+                }
+                const token = msg.token !== undefined ? String(msg.token) : this.config.token;
+                const gh = new GitHub({ token, timeout: 15000 });
+                const all = (await gh.repos(owner)).sort((a, b) => a.name.localeCompare(b.name));
+                const old = new Map(
+                    (Array.isArray(msg.list) ? msg.list : []).map(r => [String(r.repo).toLowerCase(), r]),
+                );
+                const list = all.map(r => {
+                    const prev = old.get(r.name.toLowerCase());
+                    return {
+                        repo: r.name,
+                        show: prev ? prev.show !== false : !r.fork && !r.archived,
+                        adapter: prev ? prev.adapter || '' : '',
+                        info: [r.private ? 'private' : '', r.fork ? 'fork' : '', r.archived ? 'archived' : '']
+                            .filter(Boolean)
+                            .join(', '),
+                    };
+                });
+                this.sendTo(obj.from, obj.command, { native: { list } }, obj.callback);
+            } catch (e) {
+                this.sendTo(obj.from, obj.command, { error: e.message }, obj.callback);
+            }
+        }
+    }
+
+    /** @param {() => void} callback done */
+    onUnload(callback) {
+        try {
+            this.timer && this.clearTimeout(this.timer);
+            callback();
+        } catch {
+            callback();
+        }
+    }
+}
+
+if (require.main !== module) {
+    module.exports = options => new GithubStatus(options);
+} else {
+    new GithubStatus();
+}

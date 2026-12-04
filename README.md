@@ -1,0 +1,123 @@
+<img src="admin/github-status.png" alt="GitHub status" width="96" align="right">
+
+# ioBroker.github-status
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.github-status.svg)](https://www.npmjs.com/package/iobroker.github-status)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.github-status.svg)](https://www.npmjs.com/package/iobroker.github-status)
+[![Number of Installations](https://iobroker.live/badges/github-status-installed.svg)](https://www.iobroker.net/#en/adapters)
+[![Test and Release](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml)
+[![License](https://img.shields.io/github/license/AlPi-BRV/ioBroker.github-status)](LICENSE)
+
+Shows the state of your **GitHub repositories** in ioBroker – made for adapter developers and everybody who publishes projects on GitHub.
+
+🇩🇪 **[Deutsche Anleitung](docs/de/README.md)**
+
+## Features
+
+- **Open issues and pull requests** per repository, newest entry, bots (Dependabot, ioBroker-Bot …) optionally counted separately
+- **Notification on new issues / pull requests**: `summary.newActivity` becomes `true` (e.g. for Telegram, Alexa or a VIS signal), confirm by setting it to `false`
+- **Releases**: newest version and date, number of releases, **downloads of the release files** (e.g. firmware for ESP projects)
+- **GitHub Actions**: state of the newest run of every workflow on the default branch (`success`, `failure`, `running`)
+- **ioBroker adapters** (repositories named `ioBroker.<name>`, detected automatically):
+  version and downloads on **npm**, **active installations** and the version in the **stable repository**
+- **Summary** over all repositories and a ready-made **HTML table for VIS**
+- New repositories appear automatically, deleted ones disappear
+- Only reads – the adapter never changes anything on GitHub
+
+## Configuration
+
+| Setting | Description |
+|---|---|
+| GitHub user or organisation | e.g. `ioBroker` or your own user name |
+| Personal access token | optional. Without token: only public repositories and 60 requests per hour. With token: 5000 requests per hour and private repositories. A **fine-grained token with read-only rights** (Metadata, Issues, Pull requests, Actions, Contents) is enough |
+| Update interval | in minutes, at least 5 (without token at least 15) |
+| Do not count bots | issues/PRs of bots are counted separately in `botItems` and do not trigger "new activity" |
+| Statistics for ioBroker adapters | npm and ioBroker statistics, updated every 6 hours |
+| Which repositories | all (forks, archived and private ones selectable) or only the ones switched on in the table |
+| Table | optional: switch single repositories on/off, set the ioBroker adapter name (empty = automatic, `-` = none). The button "Load repositories into the table" fills it |
+
+### Requests
+
+Per repository and update 3 requests are needed (issues/PRs, releases, workflow runs), plus one for the list of repositories.
+Unchanged answers are recognised by their ETag – with a token they do not count against the limit.
+The remaining requests are shown in `info.rateLimit`. When the limit is reached the adapter waits for the reset.
+
+## Data points
+
+`github-status.0.repos.<repository>` (dots in the name become `_`, e.g. `ioBroker_violet`):
+
+| Data point | Content |
+|---|---|
+| `issues`, `pulls` | open issues / pull requests |
+| `botItems` | open issues/PRs created by bots |
+| `newestItem` | newest open issue or PR, e.g. `Issue #12 Crash on start` |
+| `stars`, `forks`, `lastPush`, `private`, `archived`, `description`, `url` | repository data |
+| `release.version`, `release.date`, `release.url`, `release.count` | newest release (pre-releases only if there is no other) |
+| `release.downloads`, `release.downloadsLatest` | downloads of the files of all releases / of the newest release |
+| `ci.status`, `ci.failed`, `ci.date`, `ci.url` | GitHub Actions: combined state, failed workflows, link |
+| `adapter.name`, `adapter.npm`, `adapter.npmWeek`, `adapter.npmMonth` | ioBroker adapter: version and downloads on npm |
+| `adapter.installed`, `adapter.stable`, `adapter.latest` | active installations, version in the stable / latest repository |
+| `json` | all values of the repository as JSON |
+
+`github-status.0.summary`:
+
+| Data point | Content |
+|---|---|
+| `repos`, `issues`, `pulls`, `stars`, `downloads`, `installed`, `npmWeek` | sums over all repositories |
+| `ciFailed` | number of repositories with failed workflows |
+| `newActivity` | `true` on new issues/PRs – set to `false` to confirm |
+| `newActivityText` | the new entries (one per line) |
+| `json` | table of all repositories (for JSON table widgets) |
+| `html` | ready-made table for VIS |
+
+`info.refresh` (button) updates at once, `info.lastError` shows the last error.
+
+## VIS
+
+The quickest way: widget **"basic – String (unescaped)"** with the object ID `github-status.0.summary.html`.
+The table has no background of its own and uses the font colour of the widget, so it fits light and dark views.
+Issues are shown orange, pull requests blue, failed workflows red; a stable version older than the version on npm is orange.
+
+Single values (e.g. `repos.ioBroker_violet.issues`) can be used with every number widget,
+`summary.newActivity` e.g. for a signal image or a notification script.
+
+## Installation
+
+Until the adapter is in the ioBroker repository: in the admin under "Adapters" → "Install from custom URL" → `https://github.com/AlPi-BRV/ioBroker.github-status`
+
+## Changelog
+
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+### 0.1.0 (2026-12-04)
+- First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads, adapter installations and stable version; summary as JSON and HTML table for VIS; notification on new issues/PRs
+
+## Trademarks
+
+GitHub is a trademark of GitHub, Inc. This adapter is not affiliated with or endorsed by GitHub.
+
+## License
+
+MIT License
+
+Copyright (c) 2026 Alexander Pietz <alex@1-5worlds.de>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
