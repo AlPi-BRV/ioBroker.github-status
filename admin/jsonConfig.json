@@ -108,6 +108,27 @@
           "md": 12,
           "lg": 12,
           "xl": 12
+        },
+        "_donate": {
+          "type": "staticImage",
+          "src": "coffee.png",
+          "href": "https://buymeacoffee.com/alpi_brv",
+          "newLine": true,
+          "style": {
+            "width": 200,
+            "height": 50,
+            "display": "block",
+            "marginLeft": "auto",
+            "marginTop": 16,
+            "marginRight": 16,
+            "marginBottom": 16,
+            "cursor": "pointer"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },

@@ -65,6 +65,9 @@ config = {
                 'hdrOptions': {'type': 'header', 'text': 'Options', 'size': 3},
                 'ignoreBots': {'type': 'checkbox', 'label': 'Do not count issues and pull requests from bots (e.g. Dependabot)', 'help': 'They are counted separately in botItems and do not trigger "new activity"', 'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12},
                 'adapterStats': {'type': 'checkbox', 'label': 'Statistics for ioBroker adapters (npm downloads, installations, stable version)', 'help': 'Repositories named ioBroker.<name> are detected automatically; updated every 6 hours', 'newLine': True, 'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12},
+                '_donate': {'type': 'staticImage', 'src': 'coffee.png', 'href': 'https://buymeacoffee.com/alpi_brv', 'newLine': True,
+                            'style': {'width': 200, 'height': 50, 'display': 'block', 'marginLeft': 'auto', 'marginTop': 16, 'marginRight': 16, 'marginBottom': 16, 'cursor': 'pointer'},
+                            'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12},
             },
         },
         'tabRepos': {

@@ -7,6 +7,9 @@
 [![Number of Installations](https://iobroker.live/badges/github-status-installed.svg)](https://www.iobroker.net/#en/adapters)
 [![Test and Release](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml)
 [![License](https://img.shields.io/github/license/AlPi-BRV/ioBroker.github-status)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-yellow)](https://buymeacoffee.com/alpi_brv)
+
+<a href="https://buymeacoffee.com/alpi_brv"><img src="admin/coffee.png" alt="Buy me a coffee" width="200"></a>
 
 Shows the state of your **GitHub repositories** in ioBroker – made for adapter developers and everybody who publishes projects on GitHub.
 

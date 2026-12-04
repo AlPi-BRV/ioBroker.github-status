@@ -57,5 +57,9 @@
   },
   "bugs": {
     "url": "https://github.com/AlPi-BRV/ioBroker.github-status/issues"
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://buymeacoffee.com/alpi_brv"
   }
 }
