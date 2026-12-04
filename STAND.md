@@ -3,6 +3,7 @@
 Stand: 2026-12-04, Version 0.1.4 auf main und auf npm (per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
+Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
 
 ## Arbeitsweise (wie bei ioBroker.violet)
 - Entwicklung auf `dev`; nach `main` erst nach Alex' Test-OK
