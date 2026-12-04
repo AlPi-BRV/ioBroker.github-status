@@ -4,6 +4,7 @@
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "在 GitHub 上创建令牌（fine-grained，只读：Metadata、Issues、Pull requests、Actions、Contents）",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "不统计机器人（如 Dependabot）创建的 issue 和拉取请求",
   "Existing settings in the table are kept. The instance must be running.": "表格中的现有设置会保留。实例必须正在运行。",
+  "For private repositories: \"Repository access\" = All repositories AND under \"Permissions\" add Actions, Contents, Issues and Pull requests (read-only). Without permissions private repositories stay invisible.": "私有仓库：“Repository access”选 All repositories，并在“Permissions”中添加 Actions、Contents、Issues 和 Pull requests（Read-only）。没有权限时私有仓库不可见。",
   "GitHub": "GitHub",
   "GitHub account": "GitHub 账户",
   "GitHub user or organisation": "GitHub 用户或组织",

@@ -4,6 +4,7 @@
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Créer un jeton sur GitHub (fine-grained, lecture seule : Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Ne pas compter les issues et pull requests des bots (p. ex. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Les réglages existants du tableau sont conservés. L'instance doit être en cours d'exécution.",
+  "For private repositories: \"Repository access\" = All repositories AND under \"Permissions\" add Actions, Contents, Issues and Pull requests (read-only). Without permissions private repositories stay invisible.": "Pour les dépôts privés : « Repository access » = All repositories ET sous « Permissions » ajouter Actions, Contents, Issues et Pull requests (Read-only). Sans droits, les dépôts privés restent invisibles.",
   "GitHub": "GitHub",
   "GitHub account": "Compte GitHub",
   "GitHub user or organisation": "Utilisateur ou organisation GitHub",

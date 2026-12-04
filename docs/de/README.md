@@ -34,6 +34,24 @@ Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adap
 | Welche Repositories | alle (Forks, archivierte und private wählbar) oder nur die in der Tabelle eingeschalteten |
 | Tabelle | optional: einzelne Repositories aus-/einschalten, ioBroker-Adapternamen festlegen (leer = automatisch, `-` = keiner). Der Knopf „Repositories in die Tabelle laden“ füllt sie |
 
+### GitHub-Token anlegen (nötig für private Repositories)
+
+Ohne Token sieht der Adapter nur öffentliche Repositories. Für private einen **fine-grained Token** anlegen
+(GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → *Generate new token*):
+
+1. **Resource owner**: der eigene Benutzer (oder die Organisation)
+2. **Repository access**: **All repositories** (oder *Only select repositories* inklusive der privaten)
+3. **Permissions** → **+ Add permissions** → *Repositories* – diese vier wählen, jeweils **Read-only**:
+   **Actions**, **Contents**, **Issues**, **Pull requests** (*Metadata* kommt automatisch dazu)
+4. Token erzeugen, kopieren und in der Adapter-Konfiguration eintragen
+
+> [!IMPORTANT]
+> „All repositories“ allein reicht **nicht**. Solange der Token keine Rechte hat („Repositories 0“),
+> zeigt GitHub ihm kein privates Repository. Die Rechte lassen sich später per *Edit* ergänzen – der Token bleibt derselbe.
+
+Nach dem Speichern steht im Log z. B. `Token of "user": 6 repositories visible, 1 of them private`.
+Sieht der Token kein privates Repository, steht im Log, welche Einstellung fehlt.
+
 ### Anfragen
 
 Je Repository und Abfrage sind 3 Anfragen nötig (Issues/PRs, Releases, Workflow-Läufe), dazu eine für die Liste der Repositories.

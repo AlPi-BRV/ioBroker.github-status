@@ -36,6 +36,24 @@ Shows the state of your **GitHub repositories** in ioBroker – made for adapter
 | Which repositories | all (forks, archived and private ones selectable) or only the ones switched on in the table |
 | Table | optional: switch single repositories on/off, set the ioBroker adapter name (empty = automatic, `-` = none). The button "Load repositories into the table" fills it |
 
+### Creating the GitHub token (needed for private repositories)
+
+Without token the adapter sees only public repositories. For private ones create a **fine-grained token**
+(GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → *Generate new token*):
+
+1. **Resource owner**: your user (or the organisation)
+2. **Repository access**: **All repositories** (or *Only select repositories* including the private ones)
+3. **Permissions** → **+ Add permissions** → *Repositories* – choose these four, each **Read-only**:
+   **Actions**, **Contents**, **Issues**, **Pull requests** (*Metadata* is added automatically)
+4. Generate the token, copy it and enter it in the adapter configuration
+
+> [!IMPORTANT]
+> "All repositories" alone is **not** enough. As long as the token has no permissions ("Repositories 0"),
+> GitHub does not show it any private repository. The permissions can be added later with *Edit* – the token stays the same.
+
+After saving, the log shows e.g. `Token of "user": 6 repositories visible, 1 of them private`.
+If the token sees no private repository, the log says which setting is missing.
+
 ### Requests
 
 Per repository and update 3 requests are needed (issues/PRs, releases, workflow runs), plus one for the list of repositories.

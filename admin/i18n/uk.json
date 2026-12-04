@@ -4,6 +4,7 @@
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Створити токен на GitHub (fine-grained, лише читання: Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Не враховувати задачі та pull request від ботів (напр. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Наявні налаштування в таблиці зберігаються. Екземпляр має працювати.",
+  "For private repositories: \"Repository access\" = All repositories AND under \"Permissions\" add Actions, Contents, Issues and Pull requests (read-only). Without permissions private repositories stay invisible.": "Для приватних репозиторіїв: «Repository access» = All repositories ТА в «Permissions» додати Actions, Contents, Issues і Pull requests (Read-only). Без прав приватні репозиторії невидимі.",
   "GitHub": "GitHub",
   "GitHub account": "Обліковий запис GitHub",
   "GitHub user or organisation": "Користувач або організація GitHub",

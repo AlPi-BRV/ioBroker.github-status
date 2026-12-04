@@ -46,6 +46,19 @@
           "lg": 12,
           "xl": 12
         },
+        "tokenHint": {
+          "type": "staticText",
+          "text": "For private repositories: \"Repository access\" = All repositories AND under \"Permissions\" add Actions, Contents, Issues and Pull requests (read-only). Without permissions private repositories stay invisible.",
+          "newLine": true,
+          "style": {
+            "fontWeight": "bold"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "interval": {
           "xs": 12,
           "sm": 12,
