@@ -466,7 +466,11 @@ class GithubStatus extends utils.Adapter {
         const sum = f => infos.reduce((s, i) => s + (f(i) || 0), 0);
         const rows = infos.map(i => ({
             ...i,
-            release: { ...(i.release.latest || {}), downloads: i.release.downloads },
+            release: {
+                ...(i.release.latest || {}),
+                downloads: i.release.downloads,
+                downloadsLatest: i.release.downloadsLatest,
+            },
         }));
         const values = {
             repos: infos.length,
@@ -477,7 +481,7 @@ class GithubStatus extends utils.Adapter {
             installed: sum(i => i.adapter && i.adapter.installed),
             npmWeek: sum(i => i.adapter && i.adapter.npmWeek),
             ciFailed: infos.filter(i => i.ci.status === 'failure').length,
-            json: JSON.stringify(summaryRows(rows)),
+            json: JSON.stringify(summaryRows(rows, { downloadsLatest: this.config.jsonDownloadsLatest !== false })),
             html: summaryHtml(rows, { lang: this.language, time: Date.now() }),
         };
         for (const [key, val] of Object.entries(values)) {

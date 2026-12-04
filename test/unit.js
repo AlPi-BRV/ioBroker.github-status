@@ -290,6 +290,25 @@ describe('lib/render', () => {
         const rows = summaryRows([info]);
         assert.strictEqual(rows[0].installed, 42);
         assert.strictEqual(rows[0].newest, '#5 Bug');
+        assert.ok(!('downloadsLatest' in rows[0]));
+    });
+
+    it('adds downloadsLatest only where no installation count exists', () => {
+        const esp = {
+            ...info,
+            name: 'violet-display',
+            adapter: null,
+            release: { ...info.release, downloadsLatest: 21 },
+        };
+        const notListed = {
+            ...info,
+            adapter: { ...info.adapter, installed: null },
+            release: { ...info.release, downloadsLatest: 0 },
+        };
+        const rows = summaryRows([info, esp, notListed], { downloadsLatest: true });
+        assert.strictEqual(rows[0].downloadsLatest, null);
+        assert.strictEqual(rows[1].downloadsLatest, 21);
+        assert.strictEqual(rows[2].downloadsLatest, 0);
     });
 });
 

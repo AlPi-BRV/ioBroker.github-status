@@ -115,6 +115,7 @@
     "private": true,
     "ignoreBots": false,
     "adapterStats": true,
+    "jsonDownloadsLatest": true,
     "list": []
   },
   "objects": [],

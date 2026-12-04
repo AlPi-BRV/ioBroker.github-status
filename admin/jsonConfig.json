@@ -109,6 +109,17 @@
           "lg": 12,
           "xl": 12
         },
+        "jsonDownloadsLatest": {
+          "type": "checkbox",
+          "label": "Table as JSON (summary.json): downloads of the latest release for repositories without installation count",
+          "help": "Field downloadsLatest – for ioBroker adapters with installation count it stays empty",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "_donate": {
           "type": "staticImage",
           "src": "coffee.png",

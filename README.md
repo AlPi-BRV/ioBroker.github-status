@@ -88,7 +88,7 @@ The remaining requests are shown in `info.rateLimit`. When the limit is reached 
 | `ciFailed` | number of repositories with failed workflows |
 | `newActivity` | `true` on new issues/PRs – set to `false` to confirm |
 | `newActivityText` | the new entries (one per line) |
-| `json` | table of all repositories (for JSON table widgets) |
+| `json` | table of all repositories (for JSON table widgets); with the option in the configuration also `downloadsLatest` (downloads of the latest release) for repositories without installation count |
 | `html` | ready-made table for VIS |
 
 `info.refresh` (button) updates at once, `info.lastError` shows the last error.
@@ -112,6 +112,9 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- summary.json: new field `downloadsLatest` (downloads of the latest release) for repositories without installation count, can be switched off in the configuration
+
 ### 0.1.1 (2026-12-04)
 - The log shows after the start how many repositories the token sees and how many of them are private; if it sees no private repository, the log says which setting on GitHub is missing. A token of another user gives a warning
 - Guide for creating the token (fine-grained, permissions needed for private repositories) in the README and in the configuration
