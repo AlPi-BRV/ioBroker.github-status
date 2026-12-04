@@ -287,6 +287,20 @@ describe('lib/render', () => {
         assert.ok(!html.includes('Downloads')); // no release downloads → no column
     });
 
+    it('shows the downloads of the latest release instead of installations (option)', () => {
+        const esp = {
+            ...info,
+            name: 'violet-display',
+            adapter: null,
+            release: { ...info.release, downloadsLatest: 21 },
+        };
+        const withOpt = summaryHtml([info, esp], { lang: 'de', downloadsLatest: true });
+        assert.ok(withOpt.includes('⬇ 21'));
+        assert.ok(withOpt.includes('>42<'));
+        assert.ok(!summaryHtml([info, esp], { lang: 'de' }).includes('⬇'));
+        assert.ok(summaryHtml([esp], { lang: 'en', downloadsLatest: true }).includes('Installations'));
+    });
+
     it('builds the JSON rows', () => {
         const rows = summaryRows([info]);
         assert.strictEqual(rows[0].installed, 42);

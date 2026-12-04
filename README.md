@@ -89,7 +89,7 @@ The remaining requests are shown in `info.rateLimit`. When the limit is reached 
 | `newActivity` | `true` on new issues/PRs – set to `false` to confirm |
 | `newActivityText` | the new entries (one per line) |
 | `json` | table of all repositories (for JSON table widgets); with the option in the configuration also `downloadsLatest` (downloads of the latest release) for repositories without installation count. Missing values are shown as `–` |
-| `html` | ready-made table for VIS |
+| `html` | ready-made table for VIS; for repositories without installation count the column "Installations" shows the downloads of the latest release (⬇) |
 
 `info.refresh` (button) updates at once, `info.lastError` shows the last error.
 
@@ -112,6 +112,9 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.4 (2026-12-04)
+- HTML table: for repositories without installation count the column "Installations" shows the downloads of the latest release, marked with ⬇ (same option as for summary.json)
+
 ### 0.1.3 (2026-12-04)
 - The tables (summary.json and summary.html) follow the order of the table in the configuration (arrows ↑↓); repositories that are not in the table follow alphabetically
 - "Load repositories into the table" keeps the order of the table and adds new repositories at the end

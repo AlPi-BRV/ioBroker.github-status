@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "news": {
+      "0.1.4": {
+        "en": "HTML table: for repositories without installation count the downloads of the latest release are shown in the column Installations (marked with ⬇)",
+        "de": "HTML-Tabelle: bei Repositories ohne Installationszahl stehen in der Spalte Installationen die Downloads des neuesten Releases (markiert mit ⬇)",
+        "ru": "HTML-таблица: для репозиториев без числа установок в столбце «Установки» показаны загрузки последнего релиза (отметка ⬇)",
+        "pt": "Tabela HTML: para repositórios sem número de instalações, a coluna Instalações mostra os downloads do release mais recente (marcado com ⬇)",
+        "nl": "HTML-tabel: bij repositories zonder aantal installaties staan in de kolom Installaties de downloads van de nieuwste release (gemarkeerd met ⬇)",
+        "fr": "Tableau HTML : pour les dépôts sans nombre d'installations, la colonne Installations affiche les téléchargements de la dernière version (marqués ⬇)",
+        "it": "Tabella HTML: per i repository senza numero di installazioni la colonna Installazioni mostra i download dell'ultima release (contrassegnati con ⬇)",
+        "es": "Tabla HTML: en repositorios sin número de instalaciones, la columna Instalaciones muestra las descargas de la última versión (marcadas con ⬇)",
+        "pl": "Tabela HTML: dla repozytoriów bez liczby instalacji kolumna Instalacje pokazuje pobrania najnowszego wydania (oznaczone ⬇)",
+        "uk": "HTML-таблиця: для репозиторіїв без кількості встановлень у стовпці «Встановлення» показано завантаження останнього релізу (позначка ⬇)",
+        "zh-cn": "HTML 表格：无安装数的仓库在“安装数”列中显示最新发布的下载量（以 ⬇ 标记）"
+      },
       "0.1.3": {
         "en": "Tables (JSON and HTML) follow the order of the table in the configuration; loading the repositories keeps this order",
         "de": "Tabellen (JSON und HTML) folgen der Reihenfolge der Tabelle in der Konfiguration; „Repositories laden“ behält diese Reihenfolge bei",

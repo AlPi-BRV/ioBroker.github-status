@@ -483,7 +483,11 @@ class GithubStatus extends utils.Adapter {
             npmWeek: sum(i => i.adapter && i.adapter.npmWeek),
             ciFailed: infos.filter(i => i.ci.status === 'failure').length,
             json: JSON.stringify(summaryRows(rows, { downloadsLatest: this.config.jsonDownloadsLatest !== false })),
-            html: summaryHtml(rows, { lang: this.language, time: Date.now() }),
+            html: summaryHtml(rows, {
+                lang: this.language,
+                time: Date.now(),
+                downloadsLatest: this.config.jsonDownloadsLatest !== false,
+            }),
         };
         for (const [key, val] of Object.entries(values)) {
             await this.put(`summary.${key}`, SUMMARY_STATES[key], val);

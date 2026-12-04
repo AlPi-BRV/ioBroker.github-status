@@ -87,7 +87,7 @@ Die verbleibenden Anfragen stehen in `info.rateLimit`. Ist das Limit erreicht, w
 | `newActivity` | `true` bei neuen Issues/PRs – zum Quittieren auf `false` setzen |
 | `newActivityText` | die neuen Einträge (einer pro Zeile) |
 | `json` | Tabelle aller Repositories (für JSON-Tabellen-Widgets); mit der Option in der Konfiguration zusätzlich `downloadsLatest` (Downloads des neuesten Releases) bei Repositories ohne Installationszahl. Fehlende Werte erscheinen als `–` |
-| `html` | fertige Tabelle für die VIS |
+| `html` | fertige Tabelle für die VIS; bei Repositories ohne Installationszahl stehen in der Spalte „Installationen“ die Downloads des neuesten Releases (⬇) |
 
 `info.refresh` (Knopf) aktualisiert sofort, `info.lastError` zeigt den letzten Fehler.
 

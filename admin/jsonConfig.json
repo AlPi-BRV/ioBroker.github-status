@@ -111,8 +111,8 @@
         },
         "jsonDownloadsLatest": {
           "type": "checkbox",
-          "label": "Table as JSON (summary.json): downloads of the latest release for repositories without installation count",
-          "help": "Field downloadsLatest – for ioBroker adapters with installation count it stays empty",
+          "label": "Tables (summary.json and summary.html): downloads of the latest release for repositories without installation count",
+          "help": "JSON: field downloadsLatest. HTML: in the column Installations, marked with ⬇. For ioBroker adapters with installation count nothing changes",
           "newLine": true,
           "xs": 12,
           "sm": 12,
