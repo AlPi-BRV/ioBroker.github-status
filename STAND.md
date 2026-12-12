@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-04, Version 0.1.4 auf main und auf npm (per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
+Stand: 2026-12-12, Version 0.1.5 auf dev (zum Test); main und npm: 0.1.4 (per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
@@ -30,7 +30,11 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 - main.js – Ablauf: Repo-Liste → je Repo Issues/PRs, Releases, Workflow-Läufe (parallel) → Adapter-Statistik (6 h Cache) → Datenpunkte, Zusammenfassung, HTML; Knopf „Repositories laden“ (onMessage loadRepos); entfernt Datenpunkte nicht mehr beobachteter Repos
 - lib/http.js – fetch mit Timeout und ETag-Cache (304), RateLimitError
 - lib/github.js – GitHub-REST-API (Repos, Issues+PRs aus einem Endpunkt, Releases, Actions); combineRuns: neuester Lauf je Workflow, skipped/cancelled zählen nicht
-- lib/stats.js – npm (registry + downloads-API), ioBroker-Installationen/Stable-Version: zuerst aus system.repositories (Feld `stat`), sonst aus den Badges von iobroker.live
+- lib/stats.js – npm (registry + downloads-API), ioBroker-Installationen: zuerst aus system.repositories (Feld `stat`), sonst aus dem Badge von iobroker.live
+- lib/repolists.js (ab 0.1.5) – Stable-Version, Latest-Eintrag und offene PRs direkt aus ioBroker/ioBroker.repositories auf GitHub
+  (raw: sources-dist-stable.json mit Version, sources-dist.json ohne Version; PR-Liste über die API, mit Token alle 10 min, ohne 30 min; Listen alle 10 min mit ETag).
+  Grund: system.repositories bzw. download.iobroker.net werden nur alle paar Tage aktualisiert, und bei aktivem Latest-Repo zeigte 0.1.4 die Latest-Version als „Stable“ (violet 0.8.0, pvnode 0.2.5, obwohl nicht im Stable)
+  PR-Ziel aus dem Titel: „… to STABLE“ / „Update x to 1.2.3“ → stable, „Add x to LATEST“ → latest
 - lib/datapoints.js – Datenpunktdefinitionen mit Namen in 11 Sprachen
 - lib/render.js – summary.json und summary.html (VIS: Widget „basic – String (unescaped)“)
 - test/unit.js – Tests mit simulierten API-Antworten (ohne Netz)

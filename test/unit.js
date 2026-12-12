@@ -7,6 +7,8 @@ const { badgeValue, parseCount, fromRepositories, adapterNameOf, Stats } = requi
 const { summaryHtml, summaryRows } = require('../lib/render');
 const { REPO_STATES, SUMMARY_STATES } = require('../lib/datapoints');
 const { sortByTable } = require('../lib/order');
+const { RepoLists, parseLists, namesAdapter, prTarget, repoStatus } = require('../lib/repolists');
+const { HttpClient } = require('../lib/http');
 
 /**
  * Fake fetch: routes → body (function or value); records the requests.
@@ -241,6 +243,17 @@ describe('lib/stats', () => {
         assert.deepStrictEqual(fromRepositories(null, 'x'), { installed: null, stable: null, latest: null });
     });
 
+    it('does not take the latest list under the key "stable" as stable', () => {
+        const obj = {
+            native: {
+                repositories: {
+                    stable: { json: { _repoInfo: { stable: false }, violet: { version: '0.8.0', stat: 2 } } },
+                },
+            },
+        };
+        assert.deepStrictEqual(fromRepositories(obj, 'violet'), { installed: 2, stable: null, latest: '0.8.0' });
+    });
+
     it('detects adapter names', () => {
         assert.strictEqual(adapterNameOf('ioBroker.violet'), 'violet');
         assert.strictEqual(adapterNameOf('ioBroker.github-status'), 'github-status');
@@ -360,5 +373,130 @@ describe('lib/datapoints', () => {
             assert.strictEqual(def.names.length, 11, id);
             assert.ok(def.type && def.role, id);
         }
+    });
+});
+
+describe('lib/repolists', () => {
+    const stableJson = {
+        _repoInfo: { stable: true },
+        admin: { meta: 'm', version: '8.3.15' },
+        pvnode: { meta: 'm', version: '0.2.4' },
+    };
+    const latestJson = {
+        _repoInfo: { stable: false },
+        admin: { meta: 'm' },
+        pvnode: { meta: 'm' },
+        violet: { meta: 'm' },
+    };
+
+    it('parses the lists', () => {
+        const l = parseLists(stableJson, latestJson);
+        assert.strictEqual(l.stable.get('admin'), '8.3.15');
+        assert.ok(!l.stable.has('_repoinfo'));
+        assert.ok(l.latest.has('violet'));
+        assert.throws(() => parseLists(null, latestJson));
+    });
+
+    it('matches adapter names in pull request titles', () => {
+        assert.ok(namesAdapter('Add violet to STABLE', 'violet'));
+        assert.ok(namesAdapter('Update ioBroker.violet to 0.8.1', 'violet'));
+        assert.ok(!namesAdapter('Add violet-display to LATEST', 'violet'));
+        assert.ok(!namesAdapter('Add ultraviolet to LATEST', 'violet'));
+        assert.ok(namesAdapter('Add vis-2-widgets-x to LATEST', 'vis-2-widgets-x'));
+    });
+
+    it('detects the target of a pull request', () => {
+        assert.strictEqual(prTarget('Add violet to LATEST', false), 'latest');
+        assert.strictEqual(prTarget('Add violet to STABLE', true), 'stable');
+        assert.strictEqual(prTarget('Update wireless-mbus to 0.14.1', true), 'stable');
+        assert.strictEqual(prTarget('violet', false), 'latest');
+        assert.strictEqual(prTarget('violet', true), 'stable');
+    });
+
+    it('gives the status of an adapter', () => {
+        const lists = {
+            ...parseLists(stableJson, latestJson),
+            prs: [{ number: 7000, title: 'Add violet to STABLE', url: 'u', created: 1 }],
+        };
+        assert.deepStrictEqual(repoStatus(lists, 'violet'), {
+            stable: null,
+            inStable: false,
+            inLatest: true,
+            pr: { number: 7000, title: 'Add violet to STABLE', url: 'u', target: 'stable' },
+        });
+        assert.deepStrictEqual(repoStatus(lists, 'pvnode'), {
+            stable: '0.2.4',
+            inStable: true,
+            inLatest: true,
+            pr: null,
+        });
+        assert.strictEqual(repoStatus(lists, 'github-status').inLatest, false);
+        assert.deepStrictEqual(repoStatus(null, 'x'), { stable: null, inStable: null, inLatest: null, pr: null });
+    });
+
+    it('loads the lists from GitHub and keeps them on errors', async () => {
+        let fail = false;
+        const f = async url => {
+            const u = new URL(url);
+            let body;
+            if (fail) {
+                return new Response('{}', { status: 500 });
+            } else if (u.pathname.endsWith('/sources-dist-stable.json')) {
+                body = stableJson;
+            } else if (u.pathname.endsWith('/sources-dist.json')) {
+                body = latestJson;
+            } else if (u.pathname.endsWith('/pulls')) {
+                body = [
+                    { number: 1, title: 'Add violet to STABLE', html_url: 'u', created_at: '2026-12-12T20:00:00Z' },
+                ];
+            }
+            return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+        };
+        const rl = new RepoLists({ http: new HttpClient({ fetch: f }), github: new GitHub({ fetch: f }) });
+        const l = await rl.get();
+        assert.strictEqual(l.stable.get('pvnode'), '0.2.4');
+        assert.strictEqual(l.prs.length, 1);
+        fail = true;
+        rl.clear();
+        const again = await rl.get();
+        assert.strictEqual(again.stable.get('pvnode'), '0.2.4');
+        const empty = new RepoLists({ http: new HttpClient({ fetch: f }), github: new GitHub({ fetch: f }) });
+        await assert.rejects(() => empty.get());
+    });
+
+    it('shows stable, latest and open pull requests in the HTML table', () => {
+        const base = {
+            name: 'ioBroker.violet',
+            url: 'x',
+            private: false,
+            issues: 0,
+            pulls: 0,
+            stars: 0,
+            release: { version: 'v0.8.1', downloads: 0 },
+            ci: { status: 'success', failed: [], url: '' },
+        };
+        const html = summaryHtml(
+            [
+                {
+                    ...base,
+                    adapter: {
+                        name: 'violet',
+                        stable: null,
+                        inLatest: true,
+                        npm: '0.8.1',
+                        pr: { number: 7000, title: 'Add violet to STABLE', url: 'https://pr', target: 'stable' },
+                    },
+                },
+                { ...base, name: 'ioBroker.github-status', adapter: { name: 'github-status', inLatest: false } },
+            ],
+            { lang: 'de' },
+        );
+        assert.ok(html.includes('>Latest<'));
+        assert.ok(html.includes('✓'));
+        assert.ok(html.includes('⏳'));
+        assert.ok(html.includes('href="https://pr"'));
+        const rows = summaryRows([{ ...base, adapter: { name: 'violet', inLatest: true, pr: null } }]);
+        assert.strictEqual(rows[0].inLatest, true);
+        assert.strictEqual(rows[0].stable, '–');
     });
 });

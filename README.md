@@ -22,7 +22,9 @@ Shows the state of your **GitHub repositories** in ioBroker – made for adapter
 - **Releases**: newest version and date, number of releases, **downloads of the release files** (e.g. firmware for ESP projects)
 - **GitHub Actions**: state of the newest run of every workflow on the default branch (`success`, `failure`, `running`)
 - **ioBroker adapters** (repositories named `ioBroker.<name>`, detected automatically):
-  version and downloads on **npm**, **active installations** and the version in the **stable repository**
+  version and downloads on **npm**, **active installations**, the version in the **stable repository** and whether the adapter is in the **latest repository** –
+  read directly from [ioBroker.repositories](https://github.com/ioBroker/ioBroker.repositories) on GitHub, so a merged pull request shows up within minutes –
+  and **open pull requests** there (e.g. a pending request for stable)
 - **Summary** over all repositories and a ready-made **HTML table for VIS**
 - New repositories appear automatically, deleted ones disappear
 - Only reads – the adapter never changes anything on GitHub
@@ -77,7 +79,10 @@ The remaining requests are shown in `info.rateLimit`. When the limit is reached 
 | `release.downloads`, `release.downloadsLatest` | downloads of the files of all releases / of the newest release |
 | `ci.status`, `ci.failed`, `ci.date`, `ci.url` | GitHub Actions: combined state, failed workflows, link |
 | `adapter.name`, `adapter.npm`, `adapter.npmWeek`, `adapter.npmMonth` | ioBroker adapter: version and downloads on npm |
-| `adapter.installed`, `adapter.stable`, `adapter.latest` | active installations, version in the stable / latest repository |
+| `adapter.installed` | active installations |
+| `adapter.stable`, `adapter.inStable`, `adapter.inLatest` | version in the stable repository, adapter listed in stable / latest (from ioBroker.repositories on GitHub) |
+| `adapter.latest` | version in the latest repository as known to the own ioBroker (system.repositories) |
+| `adapter.pr`, `adapter.prTarget`, `adapter.prUrl` | open pull request in ioBroker.repositories for this adapter, its target (`stable` / `latest`) and link |
 | `json` | all values of the repository as JSON |
 
 `github-status.0.summary`:
@@ -98,6 +103,7 @@ The remaining requests are shown in `info.rateLimit`. When the limit is reached 
 The quickest way: widget **"basic – String (unescaped)"** with the object ID `github-status.0.summary.html`.
 The table has no background of its own and uses the font colour of the widget, so it fits light and dark views.
 Issues are shown orange, pull requests blue, failed workflows red; a stable version older than the version on npm is orange.
+The column "Latest" shows ✓ if the adapter is in the latest repository; ⏳ in the columns "Stable" or "Latest" marks an open pull request in ioBroker.repositories (click opens it).
 
 Single values (e.g. `repos.ioBroker_violet.issues`) can be used with every number widget,
 `summary.newActivity` e.g. for a signal image or a notification script.
@@ -112,6 +118,11 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.5 (2026-12-12)
+- Stable version and latest entry are read directly from ioBroker.repositories on GitHub (current within minutes) instead of the repository data of the own ioBroker, which could show the latest version as stable
+- New: open pull requests in ioBroker.repositories (e.g. pending request for stable) – data points `adapter.pr`, `adapter.prTarget`, `adapter.prUrl`, marked with ⏳ in the HTML table
+- New data points `adapter.inStable` and `adapter.inLatest`; HTML table with column "Latest" (✓), summary.json with fields `inLatest` and `pr`
+
 ### 0.1.4 (2026-12-04)
 - HTML table: for repositories without installation count the column "Installations" shows the downloads of the latest release, marked with ⬇ (same option as for summary.json)
 

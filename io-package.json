@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "news": {
+      "0.1.5": {
+        "en": "Stable version and latest entry directly from ioBroker.repositories on GitHub (no longer the latest version shown as stable); open pull requests there (⏳); new column Latest",
+        "de": "Stable-Version und Latest-Eintrag direkt aus ioBroker.repositories auf GitHub (nicht mehr die Latest-Version als Stable); offene Pull Requests dort (⏳); neue Spalte Latest",
+        "ru": "Стабильная версия и запись latest напрямую из ioBroker.repositories на GitHub (версия latest больше не показывается как stable); открытые pull request там (⏳); новый столбец Latest",
+        "pt": "Versão estável e entrada latest diretamente do ioBroker.repositories no GitHub (a versão latest já não aparece como estável); pull requests abertos lá (⏳); nova coluna Latest",
+        "nl": "Stabiele versie en latest-vermelding rechtstreeks uit ioBroker.repositories op GitHub (latest-versie niet meer als stable getoond); open pull requests daar (⏳); nieuwe kolom Latest",
+        "fr": "Version stable et entrée latest directement depuis ioBroker.repositories sur GitHub (la version latest n'est plus affichée comme stable) ; pull requests ouvertes (⏳) ; nouvelle colonne Latest",
+        "it": "Versione stabile e voce latest direttamente da ioBroker.repositories su GitHub (la versione latest non appare più come stabile); pull request aperte (⏳); nuova colonna Latest",
+        "es": "Versión estable y entrada latest directamente de ioBroker.repositories en GitHub (la versión latest ya no aparece como estable); pull requests abiertas allí (⏳); nueva columna Latest",
+        "pl": "Wersja stabilna i wpis latest bezpośrednio z ioBroker.repositories na GitHub (wersja latest nie jest już pokazywana jako stable); otwarte pull requesty (⏳); nowa kolumna Latest",
+        "uk": "Стабільна версія та запис latest безпосередньо з ioBroker.repositories на GitHub (версія latest більше не показується як stable); відкриті pull request там (⏳); новий стовпець Latest",
+        "zh-cn": "稳定版版本和 latest 条目直接读取自 GitHub 上的 ioBroker.repositories（不再把 latest 版本显示为稳定版）；显示其中的待处理拉取请求（⏳）；新增 Latest 列"
+      },
       "0.1.4": {
         "en": "HTML table: for repositories without installation count the downloads of the latest release are shown in the column Installations (marked with ⬇)",
         "de": "HTML-Tabelle: bei Repositories ohne Installationszahl stehen in der Spalte Installationen die Downloads des neuesten Releases (markiert mit ⬇)",

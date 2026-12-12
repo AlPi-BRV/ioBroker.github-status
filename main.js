@@ -4,7 +4,8 @@
  * ioBroker.github-status – status of your GitHub repositories in ioBroker
  * - open issues and pull requests, newest entry, notification on new entries
  * - releases with download counts, state of GitHub Actions
- * - for ioBroker adapters: npm downloads/version, active installations and stable version
+ * - for ioBroker adapters: npm downloads/version, active installations, stable version and latest entry
+ *   (directly from ioBroker/ioBroker.repositories on GitHub) and open pull requests there
  * - summary as JSON and as ready-made HTML table for VIS
  * Only reads – never changes anything on GitHub.
  */
@@ -13,6 +14,7 @@ const utils = require('@iobroker/adapter-core');
 const { GitHub } = require('./lib/github');
 const { RateLimitError } = require('./lib/http');
 const { Stats, parseCount, fromRepositories, adapterNameOf } = require('./lib/stats');
+const { RepoLists, repoStatus } = require('./lib/repolists');
 const { REPO_STATES, SUMMARY_STATES, CHANNELS, TOP, common } = require('./lib/datapoints');
 const { summaryRows, summaryHtml } = require('./lib/render');
 const { sortByTable } = require('./lib/order');
@@ -60,6 +62,13 @@ class GithubStatus extends utils.Adapter {
             userAgent: `ioBroker.github-status/${this.version}`,
         });
         this.stats = new Stats({ timeout });
+        this.repoLists = new RepoLists({
+            http: this.stats.http,
+            github: this.github,
+            prInterval: (c.token ? 10 : 30) * 60 * 1000,
+        });
+        /** official repository lists of the current run (null if not available) */
+        this.lists = null;
 
         try {
             const sys = await this.getForeignObjectAsync('system.config');
@@ -158,6 +167,14 @@ class GithubStatus extends utils.Adapter {
                 this.checkToken(all);
             }
             const repos = sortByTable(this.select(all), this.config.list);
+            if (this.config.adapterStats !== false) {
+                try {
+                    this.lists = await this.repoLists.get();
+                } catch (e) {
+                    this.log.debug(`ioBroker repository lists: ${e.message}`);
+                    this.lists = null;
+                }
+            }
             const infos = [];
             const fresh = [];
             for (const repo of repos) {
@@ -273,9 +290,33 @@ class GithubStatus extends utils.Adapter {
         const custom = row && String(row.adapter || '').trim();
         const name = custom === '-' ? null : (custom || adapterNameOf(repo.name) || '').toLowerCase() || null;
         if (name && this.config.adapterStats !== false && !repo.private) {
-            info.adapter = await this.adapterStats(name);
+            const stats = await this.adapterStats(name);
+            info.adapter = { ...stats, ...this.officialStatus(name, stats) };
         }
         return info;
+    }
+
+    /**
+     * Stable version, latest entry and open pull request from ioBroker/ioBroker.repositories on GitHub.
+     * Without the lists (GitHub not reachable) the values from system.repositories stay.
+     *
+     * @param {string} name adapter name
+     * @param {any} stats statistics from adapterStats
+     * @returns {any} values that replace those of the statistics
+     */
+    officialStatus(name, stats) {
+        if (!this.lists) {
+            return { inStable: null, inLatest: null, pr: null };
+        }
+        const st = repoStatus(this.lists, name);
+        return {
+            stable: st.stable,
+            inStable: st.inStable,
+            inLatest: st.inLatest,
+            // version in the latest repository only if the adapter is listed there
+            latest: st.inLatest ? stats.latest : null,
+            pr: st.pr,
+        };
     }
 
     /**
@@ -312,10 +353,6 @@ class GithubStatus extends utils.Adapter {
         try {
             if (data.installed === null) {
                 data.installed = parseCount(await this.stats.badge(name, 'installed'));
-            }
-            if (data.stable === null) {
-                const v = await this.stats.badge(name, 'stable');
-                data.stable = v && /^v?\d+\.\d+/.test(v) ? v.replace(/^v/, '') : null;
             }
         } catch (e) {
             this.log.debug(`iobroker.live ${name}: ${e.message}`);
@@ -410,6 +447,11 @@ class GithubStatus extends utils.Adapter {
                 'adapter.installed': info.adapter.installed,
                 'adapter.stable': info.adapter.stable || '',
                 'adapter.latest': info.adapter.latest || '',
+                'adapter.inStable': info.adapter.inStable,
+                'adapter.inLatest': info.adapter.inLatest,
+                'adapter.pr': info.adapter.pr ? `#${info.adapter.pr.number} ${info.adapter.pr.title}` : '',
+                'adapter.prTarget': info.adapter.pr ? info.adapter.pr.target : '',
+                'adapter.prUrl': info.adapter.pr ? info.adapter.pr.url : '',
                 'adapter.npm': info.adapter.npm || '',
                 'adapter.npmWeek': info.adapter.npmWeek,
                 'adapter.npmMonth': info.adapter.npmMonth,
@@ -530,6 +572,7 @@ class GithubStatus extends utils.Adapter {
                 return;
             }
             this.statsCache.clear();
+            this.repoLists.clear();
             await this.poll();
         }
     }
