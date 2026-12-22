@@ -326,6 +326,33 @@ describe('lib/render', () => {
         assert.strictEqual(empty.downloads, 0);
     });
 
+    it('has links in summary.json, empty where there is no target', () => {
+        const url = 'https://github.com/x/y';
+        const row = summaryRows([
+            {
+                ...info,
+                url,
+                newest: { number: 5, title: 'Bug', url: `${url}/issues/5`, pr: false },
+                release: { ...info.release, url: `${url}/releases/tag/v1` },
+                ci: { status: 'success', url: `${url}/actions/runs/1` },
+                adapter: { ...info.adapter, pr: { number: 7, title: 'Add y', url: 'https://pr/7', target: 'latest' } },
+            },
+        ])[0];
+        assert.strictEqual(row.url, url);
+        assert.strictEqual(row.issuesUrl, `${url}/issues`);
+        assert.strictEqual(row.pullsUrl, `${url}/pulls`);
+        assert.strictEqual(row.newestUrl, `${url}/issues/5`);
+        assert.strictEqual(row.releaseUrl, `${url}/releases/tag/v1`);
+        assert.strictEqual(row.ciUrl, `${url}/actions/runs/1`);
+        assert.strictEqual(row.prUrl, 'https://pr/7');
+        const empty = summaryRows([
+            { ...info, newest: null, adapter: null, release: { downloads: 0 }, ci: { status: 'none', url: '' } },
+        ])[0];
+        for (const k of ['newestUrl', 'releaseUrl', 'ciUrl', 'prUrl']) {
+            assert.strictEqual(empty[k], '', k);
+        }
+    });
+
     it('adds downloadsLatest only where no installation count exists', () => {
         const esp = {
             ...info,

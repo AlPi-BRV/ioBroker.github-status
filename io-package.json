@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "news": {
+      "0.1.6": {
+        "en": "summary.json: new fields with links to issues, pull requests, newest entry, release and GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "de": "summary.json: neue Felder mit Links zu Issues, Pull Requests, neuestem Eintrag, Release und GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "ru": "summary.json: новые поля со ссылками на задачи, pull request, новейшую запись, релиз и GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "pt": "summary.json: novos campos com links para issues, pull requests, entrada mais recente, release e GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "nl": "summary.json: nieuwe velden met links naar issues, pull requests, nieuwste item, release en GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "fr": "summary.json : nouveaux champs avec liens vers les issues, pull requests, l'entrée la plus récente, la version et GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "it": "summary.json: nuovi campi con link a issue, pull request, voce più recente, release e GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "es": "summary.json: nuevos campos con enlaces a issues, pull requests, entrada más reciente, release y GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "pl": "summary.json: nowe pola z linkami do zgłoszeń, pull requestów, najnowszego wpisu, wydania i GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "uk": "summary.json: нові поля з посиланнями на задачі, pull request, найновіший запис, реліз і GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
+        "zh-cn": "summary.json：新增字段，包含议题、拉取请求、最新条目、发布和 GitHub Actions 的链接 (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)"
+      },
       "0.1.5": {
         "en": "Stable version and latest entry directly from ioBroker.repositories on GitHub (no longer the latest version shown as stable); open pull requests there (⏳); new column Latest",
         "de": "Stable-Version und Latest-Eintrag direkt aus ioBroker.repositories auf GitHub (nicht mehr die Latest-Version als Stable); offene Pull Requests dort (⏳); neue Spalte Latest",

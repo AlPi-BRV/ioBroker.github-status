@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-12, Version 0.1.5 auf dev (zum Test); main und npm: 0.1.4 (per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
+Stand: 2026-12-22, Version 0.1.6 auf dev (zum Test; Links in summary.json, Anlass: Frage von skvarel im Forum); main und npm: 0.1.5 (per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
@@ -16,7 +16,7 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 - Trusted Publishing geht erst, wenn das Paket auf npm existiert → erste Version von Hand:
   auf dem Pi (Remote Desktop, kein Passkey dort): `git clone …`, `npm login --auth-type=web`, `npm publish`;
   den angezeigten Link im Browser auf Alex' PC öffnen und mit Passkey bestätigen. Fehlversuche beim Login können zu einer 72-h-Sperre führen
-- 0.1.0 so veröffentlicht (davor Platzhalter 0.0.0-stage); bluefox als Maintainer eingeladen (Einladung offen)
+- 0.1.0 so veröffentlicht (davor Platzhalter 0.0.0-stage); bluefox ist Maintainer (Einladung angenommen)
 - Trusted Publisher (npm → Settings): GitHub Actions, AlPi-BRV / ioBroker.github-status / test-and-release.yml, Environment leer, „Allow npm publish“ an.
   Angelegt 2026-12-04 und mit Release v0.1.1 bestätigt (neue Konfigurationen müssen innerhalb von 2 Tagen einmal veröffentlichen, sonst verfallen sie → beim nächsten neuen Paket erst kurz vor dem Release anlegen)
 - Ab jetzt wie bei violet: Version auf main → Alex legt Release vX.Y.Z an → Workflow veröffentlicht

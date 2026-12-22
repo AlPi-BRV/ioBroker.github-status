@@ -96,6 +96,24 @@ The remaining requests are shown in `info.rateLimit`. When the limit is reached 
 | `json` | table of all repositories (for JSON table widgets); with the option in the configuration also `downloadsLatest` (downloads of the latest release) for repositories without installation count. Missing values are shown as `–` |
 | `html` | ready-made table for VIS; for repositories without installation count the column "Installations" shows the downloads of the latest release (⬇) |
 
+Fields of each repository in `summary.json`:
+
+| Field | Content |
+|---|---|
+| `repo`, `private`, `stars` | name, private repository (true/false), stars |
+| `url` | link to the repository |
+| `issues`, `issuesUrl` | open issues, link to the list |
+| `pulls`, `pullsUrl` | open pull requests, link to the list |
+| `newest`, `newestUrl` | newest open issue or pull request, e.g. `#12 Crash on start`, and link |
+| `release`, `releaseDate`, `releaseUrl` | version, date (timestamp in ms) and link of the newest release |
+| `downloads`, `downloadsLatest` | downloads of all releases / of the newest release (option, see above) |
+| `ci`, `ciUrl` | state of GitHub Actions and link |
+| `adapter`, `installed`, `npm`, `npmWeek` | ioBroker adapter: name, active installations, version and weekly downloads on npm |
+| `stable`, `inLatest` | version in the stable repository, adapter listed in latest (true/false) |
+| `pr`, `prUrl` | open pull request in ioBroker.repositories, e.g. `latest: #1234`, and link |
+
+Links are empty if there is no target (e.g. no release yet).
+
 `info.refresh` (button) updates at once, `info.lastError` shows the last error.
 
 ## VIS
@@ -118,6 +136,10 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.6 (2026-12-22)
+- summary.json: new fields with links – `issuesUrl`, `pullsUrl`, `newestUrl`, `releaseUrl`, `ciUrl`, `prUrl` (the link to the repository was already there as `url`)
+- README: all fields of summary.json described
+
 ### 0.1.5 (2026-12-12)
 - Stable version and latest entry are read directly from ioBroker.repositories on GitHub (current within minutes) instead of the repository data of the own ioBroker, which could show the latest version as stable
 - New: open pull requests in ioBroker.repositories (e.g. pending request for stable) – data points `adapter.pr`, `adapter.prTarget`, `adapter.prUrl`, marked with ⏳ in the HTML table
