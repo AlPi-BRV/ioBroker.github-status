@@ -166,6 +166,8 @@ Install the adapter in the ioBroker admin under **Adapters**.
 ### 0.1.0 (2026-12-04)
 - First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads, adapter installations and stable version; summary as JSON and HTML table for VIS; notification on new issues/PRs
 
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
+
 ## Trademarks
 
 GitHub is a trademark of GitHub, Inc. This adapter is not affiliated with or endorsed by GitHub.

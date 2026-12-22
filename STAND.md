@@ -22,6 +22,10 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 - Ab jetzt wie bei violet: Version auf main → Alex legt Release vX.Y.Z an → Workflow veröffentlicht
 - Der GitHub-Lauf „Test and Release“ für v0.1.0 ist gescheitert (ENEEDAUTH, kein Trusted Publisher) – egal, 0.1.0 ist von Hand veröffentlicht
 
+## Tests auf GitHub
+- Seit 2026-12-22 nur noch Ubuntu und Windows: macOS-Runner waren oft nicht verfügbar, die Jobs wurden nach 15 min abgebrochen und `deploy` übersprungen (v0.1.6). Der Repochecker verlangt nur ubuntu und windows
+- Der Workflow „Repository checker“ ist immer grün (`|| true`) – Ergebnis nur im Log
+
 ## Grundsätze
 - Nur lesend – der Adapter ändert nichts auf GitHub
 - Keine zusätzlichen Abhängigkeiten: HTTP über das eingebaute `fetch` (Node.js >= 22)
