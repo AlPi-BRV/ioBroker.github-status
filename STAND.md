@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-22, Version 0.1.7 auf dev (zum Test; Limit ohne Token, Token-Hinweise, Anlass: skvarel mit 14 inventwo-Repos); main und npm: 0.1.6 (Links in summary.json, PayPal-Button; per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
+Stand: 2026-12-22, Version 0.1.7 auf main, dev und npm (Limit ohne Token, Token-Hinweise, Anlass: skvarel mit 14 inventwo-Repos; davor 0.1.6: Links in summary.json, PayPal-Button; per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
