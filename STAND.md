@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-22, Version 0.1.6 auf main, dev und npm (Links in summary.json, PayPal-Button; per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
+Stand: 2026-12-22, Version 0.1.7 auf dev (zum Test; Limit ohne Token, Token-Hinweise, Anlass: skvarel mit 14 inventwo-Repos); main und npm: 0.1.6 (Links in summary.json, PayPal-Button; per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
@@ -33,6 +33,8 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 ## Aufbau
 - main.js – Ablauf: Repo-Liste → je Repo Issues/PRs, Releases, Workflow-Läufe (parallel) → Adapter-Statistik (6 h Cache) → Datenpunkte, Zusammenfassung, HTML; Knopf „Repositories laden“ (onMessage loadRepos); entfernt Datenpunkte nicht mehr beobachteter Repos
 - lib/http.js – fetch mit Timeout und ETag-Cache (304), RateLimitError
+- lib/limits.js (ab 0.1.7) – Mindestintervall ohne Token nach Anzahl der Repos, Hinweise bei abgelehntem Token (tokenHint)
+- Rate-Limit (ab 0.1.7): poll() schreibt die Tabellen trotzdem, fehlende Repos aus `repos.<id>.json`; `pending` = Repos, die der nächste Lauf direkt nach dem Reset allein nachlädt
 - lib/github.js – GitHub-REST-API (Repos, Issues+PRs aus einem Endpunkt, Releases, Actions); combineRuns: neuester Lauf je Workflow, skipped/cancelled zählen nicht
 - lib/stats.js – npm (registry + downloads-API), ioBroker-Installationen: zuerst aus system.repositories (Feld `stat`), sonst aus dem Badge von iobroker.live
 - lib/repolists.js (ab 0.1.5) – Stable-Version, Latest-Eintrag und offene PRs direkt aus ioBroker/ioBroker.repositories auf GitHub
@@ -41,6 +43,7 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
   PR-Ziel aus dem Titel: „… to STABLE“ / „Update x to 1.2.3“ → stable, „Add x to LATEST“ → latest
 - lib/datapoints.js – Datenpunktdefinitionen mit Namen in 11 Sprachen
 - lib/render.js – summary.json und summary.html (VIS: Widget „basic – String (unescaped)“)
+- test/poll.js – Ablauf von main.js mit nachgebildetem Adapter (Limit, Fortsetzung, Fehler)
 - test/unit.js – Tests mit simulierten API-Antworten (ohne Netz)
 
 ## Offen / zu prüfen

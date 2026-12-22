@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "news": {
+      "0.1.7": {
+        "en": "Without token the interval adapts to the number of repositories; tables are also written when the rate limit is reached; clear hints if GitHub rejects the token",
+        "de": "Ohne Token passt sich das Intervall an die Anzahl der Repositories an; Tabellen werden auch bei erreichtem Limit geschrieben; klare Hinweise, wenn GitHub den Token ablehnt",
+        "ru": "Без токена интервал подстраивается под число репозиториев; таблицы записываются и при достижении лимита; понятные подсказки, если GitHub отклоняет токен",
+        "pt": "Sem token o intervalo adapta-se ao número de repositórios; as tabelas são escritas mesmo com o limite atingido; indicações claras se o GitHub rejeitar o token",
+        "nl": "Zonder token past het interval zich aan het aantal repositories aan; tabellen worden ook bij bereikte limiet geschreven; duidelijke hints als GitHub de token weigert",
+        "fr": "Sans jeton, l'intervalle s'adapte au nombre de dépôts ; les tableaux sont écrits même si la limite est atteinte ; indications claires si GitHub refuse le jeton",
+        "it": "Senza token l'intervallo si adatta al numero di repository; le tabelle vengono scritte anche a limite raggiunto; indicazioni chiare se GitHub rifiuta il token",
+        "es": "Sin token el intervalo se adapta al número de repositorios; las tablas se escriben también al alcanzar el límite; indicaciones claras si GitHub rechaza el token",
+        "pl": "Bez tokena interwał dopasowuje się do liczby repozytoriów; tabele są zapisywane także po osiągnięciu limitu; jasne wskazówki, gdy GitHub odrzuci token",
+        "uk": "Без токена інтервал підлаштовується під кількість репозиторіїв; таблиці записуються й при досягненні ліміту; зрозумілі підказки, якщо GitHub відхиляє токен",
+        "zh-cn": "无令牌时更新间隔会根据仓库数量自动调整；达到请求限制时仍会写入表格；GitHub 拒绝令牌时给出明确提示"
+      },
       "0.1.6": {
         "en": "summary.json: new fields with links to issues, pull requests, newest entry, release and GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",
         "de": "summary.json: neue Felder mit Links zu Issues, Pull Requests, neuestem Eintrag, Release und GitHub Actions (issuesUrl, pullsUrl, newestUrl, releaseUrl, ciUrl, prUrl)",

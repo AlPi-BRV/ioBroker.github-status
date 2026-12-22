@@ -18,9 +18,9 @@ const { RepoLists, repoStatus } = require('./lib/repolists');
 const { REPO_STATES, SUMMARY_STATES, CHANNELS, TOP, common } = require('./lib/datapoints');
 const { summaryRows, summaryHtml } = require('./lib/render');
 const { sortByTable } = require('./lib/order');
+const { MIN_INTERVAL_NO_TOKEN, requestsPerUpdate, minIntervalNoToken, tokenHint } = require('./lib/limits');
 
 const MIN_INTERVAL = 5; // minutes
-const MIN_INTERVAL_NO_TOKEN = 15; // minutes (60 requests per hour without token)
 const REFRESH_PAUSE = 60 * 1000; // manual refresh at most once per minute
 const STATS_INTERVAL = 6 * 60 * 60 * 1000; // npm/ioBroker statistics change slowly
 
@@ -37,6 +37,10 @@ class GithubStatus extends utils.Adapter {
         this.lastRun = 0;
         this.blockedUntil = 0;
         this.tokenChecked = false;
+        /** interval in use (without token longer with many repositories) */
+        this.effective = 0;
+        /** repositories that could not be loaded because of the rate limit – the next run loads only these */
+        this.pending = new Set();
         /** object ids created in this run of the adapter */
         this.created = new Set();
         /** adapter statistics cache: name → {time, data} */
@@ -99,11 +103,51 @@ class GithubStatus extends utils.Adapter {
 
     schedule() {
         this.timer && this.clearTimeout(this.timer);
-        let delay = this.interval * 60 * 1000;
+        let delay = (this.effective || this.interval) * 60 * 1000;
         if (this.blockedUntil > Date.now()) {
-            delay = Math.max(delay, this.blockedUntil - Date.now() + 5000);
+            // continue directly after the reset of the rate limit
+            delay = this.blockedUntil - Date.now() + 5000;
         }
         this.timer = this.setTimeout(() => this.poll(), delay);
+    }
+
+    /**
+     * Without token: longer interval if the updates would exceed the limit of GitHub.
+     *
+     * @param {number} count number of watched repositories
+     */
+    adjustInterval(count) {
+        const effective = this.config.token ? this.interval : Math.max(this.interval, minIntervalNoToken(count));
+        if (effective !== this.effective && effective > this.interval) {
+            this.log.info(
+                `${count} repositories need about ${requestsPerUpdate(count)} requests per update, GitHub allows 60 per hour without token – updating every ${effective} instead of ${this.interval} min. With a token the configured interval is used`,
+            );
+        }
+        this.effective = effective;
+    }
+
+    /**
+     * Last known values of a repository (also from before a restart of the adapter).
+     *
+     * @param {any} repo repository from the GitHub list
+     * @returns {Promise<any|null>} info or null
+     */
+    async lastInfo(repo) {
+        try {
+            const st = await this.getStateAsync(`repos.${this.repoId(repo.name)}.json`);
+            const info = st && st.val ? JSON.parse(String(st.val)) : null;
+            return info && info.full === repo.full_name && info.release && info.ci ? info : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * @param {string} name repository name
+     * @returns {string} id of the channel below "repos"
+     */
+    repoId(name) {
+        return name.replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_');
     }
 
     /** Selection from the table in the configuration: repo name (lower case) → row */
@@ -175,30 +219,56 @@ class GithubStatus extends utils.Adapter {
                     this.lists = null;
                 }
             }
+            this.adjustInterval(repos.length);
             const infos = [];
             const fresh = [];
+            // after a rate limit only the missing repositories are loaded
+            const only = new Set(repos.map(r => r.full_name).filter(f => this.pending.has(f)));
+            this.pending.clear();
+            let limit = null;
+            let loaded = 0;
             for (const repo of repos) {
+                if (limit || (only.size && !only.has(repo.full_name))) {
+                    if (limit && (!only.size || only.has(repo.full_name))) {
+                        this.pending.add(repo.full_name);
+                    }
+                    infos.push(await this.lastInfo(repo));
+                    continue;
+                }
                 try {
                     const info = await this.collect(repo);
-                    infos.push(info);
                     await this.writeRepo(info);
                     fresh.push(...this.newItems(info));
+                    infos.push(info);
+                    loaded++;
                 } catch (e) {
                     if (e instanceof RateLimitError) {
-                        throw e;
+                        limit = e;
+                        this.pending.add(repo.full_name);
+                    } else {
+                        this.log.warn(`${repo.full_name}: ${e.message}`);
                     }
-                    this.log.warn(`${repo.full_name}: ${e.message}`);
+                    infos.push(await this.lastInfo(repo));
                 }
             }
-            await this.cleanup(infos.map(i => i.id));
-            await this.writeSummary(infos, fresh);
+            const shown = infos.filter(Boolean);
+            await this.cleanup(repos.map(r => this.repoId(r.name)));
+            if (shown.length || !repos.length) {
+                await this.writeSummary(shown, fresh);
+            }
             await this.setStateAsync('info.knownItems', JSON.stringify(this.known), true);
+            if (limit) {
+                this.log.info(
+                    `${loaded} repositories updated before the rate limit, ${this.pending.size} follow after the reset (until then with the last known values)`,
+                );
+                throw limit;
+            }
             await this.setStateAsync('info.connection', true, true);
             await this.setStateAsync('info.lastUpdate', Date.now(), true);
             await this.setStateAsync('info.lastError', '', true);
             const h = this.github.http.stats;
             this.log.debug(
-                `${infos.length} repositories updated, ${h.requests} requests so far (${h.notModified} unchanged)`,
+                `${loaded} repositories updated, ${h.requests} requests so far (${h.notModified} unchanged)`,
             );
         } catch (e) {
             if (e instanceof RateLimitError) {
@@ -207,7 +277,7 @@ class GithubStatus extends utils.Adapter {
                     `${e.message} – ${this.config.token ? '' : 'a GitHub token raises the limit. '}Next try after the reset.`,
                 );
             } else {
-                this.log.error(`Update failed: ${e.message}`);
+                this.log.error(`Update failed: ${[e.message, tokenHint(e)].filter(Boolean).join(' – ')}`);
             }
             await this.setStateAsync('info.connection', false, true);
             await this.setStateAsync('info.lastError', e.message, true);
@@ -228,6 +298,13 @@ class GithubStatus extends utils.Adapter {
     checkToken(all) {
         const login = this.github.login;
         if (!login) {
+            return;
+        }
+        if (this.github.isOrg) {
+            const count = all.filter(r => r.private).length;
+            this.log.info(
+                `Token of "${login}": ${all.length} repositories of the organisation "${this.owner}" visible, ${count} of them private. For private ones the organisation must be the "Resource owner" of a fine-grained token`,
+            );
             return;
         }
         if (login.toLowerCase() !== this.owner.toLowerCase()) {
@@ -264,7 +341,7 @@ class GithubStatus extends utils.Adapter {
         const counted = ignoreBots ? items.filter(i => !i.bot) : items;
         const newest = counted[0] || null;
         const info = {
-            id: repo.name.replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_'),
+            id: this.repoId(repo.name),
             name: repo.name,
             full,
             url: repo.html_url,
@@ -493,7 +570,7 @@ class GithubStatus extends utils.Adapter {
         // forget known items of repositories that are gone
         const fulls = new Set(Object.keys(this.known));
         for (const full of fulls) {
-            const id = full.split('/')[1].replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_');
+            const id = this.repoId(full.split('/')[1]);
             if (!ids.includes(id)) {
                 delete this.known[full];
             }
@@ -573,6 +650,7 @@ class GithubStatus extends utils.Adapter {
             }
             this.statsCache.clear();
             this.repoLists.clear();
+            this.pending.clear();
             await this.poll();
         }
     }
@@ -587,7 +665,7 @@ class GithubStatus extends utils.Adapter {
             return;
         }
         if (obj.command === 'loadRepos') {
-            const msg = /** @type {any} */ (obj.message) || {};
+            const msg = obj.message || {};
             const owner = String(msg.owner || this.config.owner || '').trim();
             try {
                 if (!owner) {
@@ -612,7 +690,8 @@ class GithubStatus extends utils.Adapter {
                 });
                 this.sendTo(obj.from, obj.command, { native: { list } }, obj.callback);
             } catch (e) {
-                this.sendTo(obj.from, obj.command, { error: e.message }, obj.callback);
+                const error = [tokenHint(e, this.language), e.message].filter(Boolean).join('\n\n');
+                this.sendTo(obj.from, obj.command, { error }, obj.callback);
             }
         }
     }

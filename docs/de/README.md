@@ -33,7 +33,7 @@ Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adap
 |---|---|
 | GitHub-Benutzer oder Organisation | z. B. `ioBroker` oder der eigene Benutzername |
 | Persönlicher Zugriffstoken | optional. Ohne Token: nur öffentliche Repositories und 60 Anfragen pro Stunde. Mit Token: 5000 Anfragen pro Stunde und private Repositories. Ein **fine-grained Token mit Nur-Lese-Rechten** (Metadata, Issues, Pull requests, Actions, Contents) reicht |
-| Abfrage-Intervall | in Minuten, mindestens 5 (ohne Token mindestens 15) |
+| Abfrage-Intervall | in Minuten, mindestens 5 (ohne Token mindestens 15, bei vielen Repositories automatisch länger) |
 | Bots nicht mitzählen | Issues/PRs von Bots stehen getrennt in `botItems` und lösen keine „neue Aktivität“ aus |
 | Statistik für ioBroker-Adapter | npm- und ioBroker-Statistik, Aktualisierung alle 6 Stunden |
 | Welche Repositories | alle (Forks, archivierte und private wählbar) oder nur die in der Tabelle eingeschalteten |
@@ -54,6 +54,10 @@ Ohne Token sieht der Adapter nur öffentliche Repositories. Für private einen *
 > „All repositories“ allein reicht **nicht**. Solange der Token keine Rechte hat („Repositories 0“),
 > zeigt GitHub ihm kein privates Repository. Die Rechte lassen sich später per *Edit* ergänzen – der Token bleibt derselbe.
 
+> [!NOTE]
+> **Organisationen** können die Laufzeit von Token begrenzen, üblich sind **366 Tage**. Ein Token mit längerer Laufzeit (oder ohne Ablauf)
+> wird mit `HTTP 403 … forbids access via a fine-grained personal access tokens` abgelehnt. Dann auf GitHub die Laufzeit verkürzen oder einen neuen Token anlegen.
+
 Nach dem Speichern steht im Log z. B. `Token of "user": 6 repositories visible, 1 of them private`.
 Sieht der Token kein privates Repository, steht im Log, welche Einstellung fehlt.
 
@@ -61,7 +65,12 @@ Sieht der Token kein privates Repository, steht im Log, welche Einstellung fehlt
 
 Je Repository und Abfrage sind 3 Anfragen nötig (Issues/PRs, Releases, Workflow-Läufe), dazu eine für die Liste der Repositories.
 Unveränderte Antworten erkennt der Adapter am ETag – mit Token zählen sie nicht gegen das Limit.
-Die verbleibenden Anfragen stehen in `info.rateLimit`. Ist das Limit erreicht, wartet der Adapter bis zum Zurücksetzen.
+Die verbleibenden Anfragen stehen in `info.rateLimit`. Ist das Limit erreicht, wartet der Adapter bis zum Zurücksetzen
+und lädt dann die fehlenden Repositories; bis dahin zeigen die Tabellen deren letzte bekannte Werte.
+
+Ohne Token erlaubt GitHub 60 Anfragen pro Stunde. Der Adapter verlängert das Intervall bei Bedarf automatisch, z. B. auf 60 Minuten bei 14 Repositories
+(rund 45 Anfragen pro Abfrage). Das Limit gilt je Internetanschluss, andere Skripte ohne Token zählen also mit.
+Ab etwa 10 Repositories ist ein Token zu empfehlen.
 
 ## Datenpunkte
 

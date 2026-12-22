@@ -70,7 +70,7 @@
           "min": 5,
           "max": 1440,
           "newLine": true,
-          "help": "At least 5 minutes, without token at least 15 minutes"
+          "help": "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)"
         },
         "timeout": {
           "xs": 12,

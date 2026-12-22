@@ -37,7 +37,7 @@ Shows the state of your **GitHub repositories** in ioBroker – made for adapter
 |---|---|
 | GitHub user or organisation | e.g. `ioBroker` or your own user name |
 | Personal access token | optional. Without token: only public repositories and 60 requests per hour. With token: 5000 requests per hour and private repositories. A **fine-grained token with read-only rights** (Metadata, Issues, Pull requests, Actions, Contents) is enough |
-| Update interval | in minutes, at least 5 (without token at least 15) |
+| Update interval | in minutes, at least 5 (without token at least 15, automatically longer with many repositories) |
 | Do not count bots | issues/PRs of bots are counted separately in `botItems` and do not trigger "new activity" |
 | Statistics for ioBroker adapters | npm and ioBroker statistics, updated every 6 hours |
 | Which repositories | all (forks, archived and private ones selectable) or only the ones switched on in the table |
@@ -58,6 +58,10 @@ Without token the adapter sees only public repositories. For private ones create
 > "All repositories" alone is **not** enough. As long as the token has no permissions ("Repositories 0"),
 > GitHub does not show it any private repository. The permissions can be added later with *Edit* – the token stays the same.
 
+> [!NOTE]
+> **Organisations** can limit the lifetime of tokens, usually to **366 days**. A token that is valid longer (or without expiration)
+> is rejected with `HTTP 403 … forbids access via a fine-grained personal access tokens`. Shorten the lifetime on GitHub or create a new token.
+
 After saving, the log shows e.g. `Token of "user": 6 repositories visible, 1 of them private`.
 If the token sees no private repository, the log says which setting is missing.
 
@@ -65,7 +69,12 @@ If the token sees no private repository, the log says which setting is missing.
 
 Per repository and update 3 requests are needed (issues/PRs, releases, workflow runs), plus one for the list of repositories.
 Unchanged answers are recognised by their ETag – with a token they do not count against the limit.
-The remaining requests are shown in `info.rateLimit`. When the limit is reached the adapter waits for the reset.
+The remaining requests are shown in `info.rateLimit`. When the limit is reached the adapter waits for the reset
+and then loads the missing repositories; until then the tables show their last known values.
+
+Without token GitHub allows 60 requests per hour. The adapter extends the interval automatically if needed, e.g. to 60 minutes with 14 repositories
+(about 45 requests per update). The limit applies per internet connection, so other scripts that ask GitHub without token count as well.
+With more than about 10 repositories a token is recommended.
 
 ## Data points
 
@@ -138,6 +147,13 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.7 (2026-12-22)
+- Without token the interval is extended automatically so that many repositories stay within the limit of GitHub (60 requests per hour)
+- Rate limit reached: the tables are written anyway (missing repositories with their last known values), the missing ones follow directly after the reset
+- Clear hint if GitHub rejects the token (invalid, expired, lifetime longer than the organisation allows)
+- Token for an organisation: no more wrong warning that only public repositories are visible
+- Data points of a repository are no longer deleted if a single request fails
+
 ### 0.1.6 (2026-12-22)
 - summary.json: new fields with links – `issuesUrl`, `pullsUrl`, `newestUrl`, `releaseUrl`, `ciUrl`, `prUrl` (the link to the repository was already there as `url`)
 - README: all fields of summary.json described

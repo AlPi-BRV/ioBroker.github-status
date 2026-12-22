@@ -1,6 +1,6 @@
 {
   "All (except the ones switched off in the table)": "全部（表格中关闭的除外）",
-  "At least 5 minutes, without token at least 15 minutes": "至少 5 分钟，无令牌时至少 15 分钟",
+  "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)": "至少 5 分钟，无令牌时至少 15 分钟（仓库较多时自动延长）",
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "在 GitHub 上创建令牌（fine-grained，只读：Metadata、Issues、Pull requests、Actions、Contents）",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "不统计机器人（如 Dependabot）创建的 issue 和拉取请求",
   "Existing settings in the table are kept. The instance must be running.": "表格中的现有设置会保留。实例必须正在运行。",

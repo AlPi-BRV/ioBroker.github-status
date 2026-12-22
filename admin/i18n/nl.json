@@ -1,6 +1,6 @@
 {
   "All (except the ones switched off in the table)": "Alle (behalve de in de tabel uitgeschakelde)",
-  "At least 5 minutes, without token at least 15 minutes": "Minstens 5 minuten, zonder token minstens 15 minuten",
+  "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)": "Minstens 5 minuten, zonder token minstens 15 minuten (bij veel repositories automatisch langer)",
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Token aanmaken op GitHub (fine-grained, alleen lezen: Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Issues en pull requests van bots niet meetellen (bv. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Bestaande instellingen in de tabel blijven behouden. De instantie moet draaien.",

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.github-status",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Status of your GitHub repositories in ioBroker: open issues and pull requests, releases and downloads, CI, npm downloads and adapter installations",
   "author": {
     "name": "Alexander Pietz",
@@ -48,7 +48,7 @@
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
     "release": "release-script",
-    "test:unit": "mocha test/unit.js"
+    "test:unit": "mocha test/unit.js test/poll.js"
   },
   "homepage": "https://github.com/AlPi-BRV/ioBroker.github-status",
   "repository": {

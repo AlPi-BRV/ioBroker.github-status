@@ -1,6 +1,6 @@
 {
   "All (except the ones switched off in the table)": "Все (кроме отключённых в таблице)",
-  "At least 5 minutes, without token at least 15 minutes": "Минимум 5 минут, без токена минимум 15 минут",
+  "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)": "Минимум 5 минут, без токена минимум 15 минут (при большом числе репозиториев автоматически дольше)",
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Создать токен на GitHub (fine-grained, только чтение: Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Не учитывать задачи и pull request от ботов (напр. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Существующие настройки в таблице сохраняются. Экземпляр должен работать.",

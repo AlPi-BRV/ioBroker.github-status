@@ -1,6 +1,6 @@
 {
   "All (except the ones switched off in the table)": "Wszystkie (oprócz wyłączonych w tabeli)",
-  "At least 5 minutes, without token at least 15 minutes": "Co najmniej 5 minut, bez tokena co najmniej 15 minut",
+  "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)": "Co najmniej 5 minut, bez tokena co najmniej 15 minut (przy wielu repozytoriach automatycznie dłużej)",
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Utwórz token na GitHub (fine-grained, tylko odczyt: Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Nie licz zgłoszeń i pull requestów od botów (np. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Istniejące ustawienia w tabeli zostają zachowane. Instancja musi działać.",

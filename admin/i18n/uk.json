@@ -1,6 +1,6 @@
 {
   "All (except the ones switched off in the table)": "Усі (крім вимкнених у таблиці)",
-  "At least 5 minutes, without token at least 15 minutes": "Щонайменше 5 хвилин, без токена щонайменше 15 хвилин",
+  "At least 5 minutes, without token at least 15 minutes (automatically longer with many repositories)": "Щонайменше 5 хвилин, без токена щонайменше 15 хвилин (за великої кількості репозиторіїв автоматично довше)",
   "Create a token on GitHub (fine-grained, read-only: Metadata, Issues, Pull requests, Actions, Contents)": "Створити токен на GitHub (fine-grained, лише читання: Metadata, Issues, Pull requests, Actions, Contents)",
   "Do not count issues and pull requests from bots (e.g. Dependabot)": "Не враховувати задачі та pull request від ботів (напр. Dependabot)",
   "Existing settings in the table are kept. The instance must be running.": "Наявні налаштування в таблиці зберігаються. Екземпляр має працювати.",
