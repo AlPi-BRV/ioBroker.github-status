@@ -93,19 +93,6 @@
         "pl": "Log pokazuje, ile (prywatnych) repozytoriów widzi token i którego ustawienia GitHub brakuje; instrukcja tworzenia tokena w README i konfiguracji",
         "uk": "Журнал показує, скільки (приватних) репозиторіїв бачить токен і якого налаштування GitHub бракує; інструкція зі створення токена в README та налаштуваннях",
         "zh-cn": "日志显示令牌可见的（私有）仓库数量以及缺少哪项 GitHub 设置；README 和配置中提供创建令牌的说明"
-      },
-      "0.1.0": {
-        "en": "First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads and adapter installations of your GitHub repositories; summary table for VIS",
-        "de": "Erste Version: offene Issues und Pull-Requests, Releases mit Downloads, GitHub Actions, npm-Downloads und Adapter-Installationen deiner GitHub-Repositories; Übersichtstabelle für VIS",
-        "ru": "Первая версия: открытые задачи и pull request, релизы с загрузками, GitHub Actions, загрузки npm и установки адаптеров ваших репозиториев GitHub; сводная таблица для VIS",
-        "pt": "Primeira versão: issues e pull requests abertos, releases com downloads, GitHub Actions, downloads npm e instalações de adaptadores dos seus repositórios GitHub; tabela resumo para VIS",
-        "nl": "Eerste versie: open issues en pull requests, releases met downloads, GitHub Actions, npm-downloads en adapterinstallaties van je GitHub-repositories; overzichtstabel voor VIS",
-        "fr": "Première version : issues et pull requests ouvertes, versions avec téléchargements, GitHub Actions, téléchargements npm et installations d'adaptateurs de vos dépôts GitHub ; tableau récapitulatif pour VIS",
-        "it": "Prima versione: issue e pull request aperte, release con download, GitHub Actions, download npm e installazioni degli adattatori dei tuoi repository GitHub; tabella riepilogativa per VIS",
-        "es": "Primera versión: issues y pull requests abiertas, versiones con descargas, GitHub Actions, descargas npm e instalaciones de adaptadores de tus repositorios GitHub; tabla resumen para VIS",
-        "pl": "Pierwsza wersja: otwarte zgłoszenia i pull requesty, wydania z pobraniami, GitHub Actions, pobrania npm i instalacje adapterów Twoich repozytoriów GitHub; tabela podsumowania dla VIS",
-        "uk": "Перша версія: відкриті задачі та pull request, релізи із завантаженнями, GitHub Actions, завантаження npm і встановлення адаптерів ваших репозиторіїв GitHub; зведена таблиця для VIS",
-        "zh-cn": "首个版本：GitHub 仓库的未关闭 issue 和拉取请求、发布及下载量、GitHub Actions、npm 下载量和适配器安装数；VIS 汇总表"
       }
     },
     "titleLang": {
