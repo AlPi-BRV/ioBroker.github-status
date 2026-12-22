@@ -6,8 +6,10 @@
 [![Number of Installations](https://iobroker.live/badges/github-status-installed.svg)](https://www.iobroker.net/#de/adapters)
 [![Test and Release](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/AlPi-BRV/ioBroker.github-status/actions/workflows/test-and-release.yml)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-yellow)](https://buymeacoffee.com/alpi_brv)
+[![PayPal](https://img.shields.io/badge/PayPal-Spenden-00457C?logo=paypal)](https://paypal.me/AlPiBRV)
 
-<a href="https://buymeacoffee.com/alpi_brv"><img src="../../admin/coffee.png" alt="Buy me a coffee" width="200"></a>
+<a href="https://buymeacoffee.com/alpi_brv"><img src="../../admin/coffee.png" alt="Buy me a coffee" width="200" height="50"></a>
+<a href="https://paypal.me/AlPiBRV"><img src="../../admin/paypal.png" alt="Coffee via PayPal" width="200" height="50"></a>
 
 Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adapter-Entwickler und alle, die Projekte auf GitHub veröffentlichen.
 

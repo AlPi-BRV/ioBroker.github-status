@@ -70,7 +70,10 @@ config = {
                 'jsonDownloadsLatest': {'type': 'checkbox', 'label': 'Tables (summary.json and summary.html): downloads of the latest release for repositories without installation count', 'help': 'JSON: field downloadsLatest. HTML: in the column Installations, marked with ⬇. For ioBroker adapters with installation count nothing changes', 'newLine': True, 'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12},
                 '_donate': {'type': 'staticImage', 'src': 'coffee.png', 'href': 'https://buymeacoffee.com/alpi_brv', 'newLine': True,
                             'style': {'width': 200, 'height': 50, 'display': 'block', 'marginLeft': 'auto', 'marginTop': 16, 'marginRight': 16, 'marginBottom': 16, 'cursor': 'pointer'},
-                            'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12},
+                            'xs': 12, 'sm': 6, 'md': 9, 'lg': 9, 'xl': 9},
+                '_donatePaypal': {'type': 'staticImage', 'src': 'paypal.png', 'href': 'https://paypal.me/AlPiBRV',
+                            'style': {'width': 200, 'height': 50, 'display': 'block', 'marginLeft': 'auto', 'marginTop': 16, 'marginRight': 16, 'marginBottom': 16, 'cursor': 'pointer'},
+                            'xs': 12, 'sm': 6, 'md': 3, 'lg': 3, 'xl': 3},
             },
         },
         'tabRepos': {
