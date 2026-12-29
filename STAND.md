@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-22, Version 0.1.7 auf main, dev und npm (Limit ohne Token, Token-Hinweise, Anlass: skvarel mit 14 inventwo-Repos; davor 0.1.6: Links in summary.json, PayPal-Button; per Workflow mit Provenance veröffentlicht); von Alex installiert, läuft mit Token inkl. privatem Repo pam
+Stand: 2026-12-29, Version 0.1.8 auf dev (zum Test; Rolle von summary.newActivity: switch statt indicator, da beschreibbar); main und npm: 0.1.7; von Alex installiert, läuft mit Token inkl. privater Repos
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
@@ -49,4 +49,4 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 ## Offen / zu prüfen
 - Ob `system.repositories` wirklich das Feld `stat` liefert – sonst greifen die Badges
 - Token für private Repos: fine-grained, All repositories UND Rechte Actions/Contents/Issues/Pull requests (read-only) – ohne Rechte bleiben private Repos unsichtbar (in README und Konfiguration beschrieben)
-- Aufnahme ins ioBroker-Repository (latest) noch offen
+- Aufnahme ins ioBroker-Repository (latest) beantragt am 2026-12-29: https://github.com/ioBroker/ioBroker.repositories/pull/7628 – Review steht aus; Objekt-Export nach 0.1.8 neu erstellen, private Repos vor dem Hochladen entfernen

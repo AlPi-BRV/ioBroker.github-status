@@ -147,6 +147,9 @@ Install the adapter in the ioBroker admin under **Adapters**.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.8 (2026-12-29)
+- `summary.newActivity` has the role `switch` (it is writable for confirming; the role `indicator` is only for read-only data points)
+
 ### 0.1.7 (2026-12-22)
 - Without token the interval is extended automatically so that many repositories stay within the limit of GitHub (60 requests per hour)
 - Rate limit reached: the tables are written anyway (missing repositories with their last known values), the missing ones follow directly after the reset

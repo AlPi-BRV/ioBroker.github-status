@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "news": {
+      "0.1.8": {
+        "en": "Data point summary.newActivity has the correct role (switch), because it can be written to confirm",
+        "de": "Datenpunkt summary.newActivity hat die richtige Rolle (switch), da er zum Quittieren beschrieben wird",
+        "ru": "Точка данных summary.newActivity имеет правильную роль (switch), так как она записывается для подтверждения",
+        "pt": "O ponto de dados summary.newActivity tem a função correta (switch), pois é escrito para confirmar",
+        "nl": "Datapunt summary.newActivity heeft de juiste rol (switch), omdat het wordt beschreven om te bevestigen",
+        "fr": "Le point de données summary.newActivity a le bon rôle (switch), car il est écrit pour confirmer",
+        "it": "Il punto dati summary.newActivity ha il ruolo corretto (switch), perché viene scritto per confermare",
+        "es": "El punto de datos summary.newActivity tiene el rol correcto (switch), ya que se escribe para confirmar",
+        "pl": "Punkt danych summary.newActivity ma właściwą rolę (switch), ponieważ jest zapisywany w celu potwierdzenia",
+        "uk": "Точка даних summary.newActivity має правильну роль (switch), оскільки вона записується для підтвердження",
+        "zh-cn": "数据点 summary.newActivity 使用正确的角色 (switch)，因为它可写入以进行确认"
+      },
       "0.1.7": {
         "en": "Without token the interval adapts to the number of repositories; tables are also written when the rate limit is reached; clear hints if GitHub rejects the token",
         "de": "Ohne Token passt sich das Intervall an die Anzahl der Repositories an; Tabellen werden auch bei erreichtem Limit geschrieben; klare Hinweise, wenn GitHub den Token ablehnt",
@@ -80,19 +93,6 @@
         "pl": "summary.json: nowe pole downloadsLatest dla repozytoriów bez liczby instalacji (opcja); brakujące wartości jako kreska zamiast null",
         "uk": "summary.json: нове поле downloadsLatest для репозиторіїв без кількості встановлень (опція); відсутні значення показано рискою замість null",
         "zh-cn": "summary.json：无安装数的仓库新增字段 downloadsLatest（可选）；缺失值显示为短横线而非 null"
-      },
-      "0.1.1": {
-        "en": "Log shows how many (private) repositories the token sees and which GitHub setting is missing; guide for creating the token in README and configuration",
-        "de": "Log zeigt, wie viele (private) Repositories der Token sieht und welche GitHub-Einstellung fehlt; Anleitung zum Anlegen des Tokens in README und Konfiguration",
-        "ru": "Журнал показывает, сколько (приватных) репозиториев видит токен и какой настройки GitHub не хватает; инструкция по созданию токена в README и настройках",
-        "pt": "O registo mostra quantos repositórios (privados) o token vê e que definição do GitHub falta; guia para criar o token no README e na configuração",
-        "nl": "Log toont hoeveel (privé-)repositories de token ziet en welke GitHub-instelling ontbreekt; handleiding voor het aanmaken van de token in README en configuratie",
-        "fr": "Le journal indique combien de dépôts (privés) le jeton voit et quel réglage GitHub manque ; guide de création du jeton dans le README et la configuration",
-        "it": "Il log mostra quanti repository (privati) vede il token e quale impostazione GitHub manca; guida per creare il token nel README e nella configurazione",
-        "es": "El registro muestra cuántos repositorios (privados) ve el token y qué ajuste de GitHub falta; guía para crear el token en el README y la configuración",
-        "pl": "Log pokazuje, ile (prywatnych) repozytoriów widzi token i którego ustawienia GitHub brakuje; instrukcja tworzenia tokena w README i konfiguracji",
-        "uk": "Журнал показує, скільки (приватних) репозиторіїв бачить токен і якого налаштування GitHub бракує; інструкція зі створення токена в README та налаштуваннях",
-        "zh-cn": "日志显示令牌可见的（私有）仓库数量以及缺少哪项 GitHub 设置；README 和配置中提供创建令牌的说明"
       }
     },
     "titleLang": {
