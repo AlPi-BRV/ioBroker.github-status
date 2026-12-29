@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-29, Version 0.1.9 auf dev (zum Test; Korrekturen aus der Vorprüfung mit dem Review-Skill: Datenpunkte mit common.custom bleiben erhalten, sauberes Stoppen, Grenzen für Intervall/Timeout, Namen bleiben erhalten, common.docs); main und npm: 0.1.8
+Stand: 2026-12-29, Version 0.1.9 auf main, dev und npm (Korrekturen aus der Vorprüfung mit dem Review-Skill: Datenpunkte mit common.custom bleiben erhalten, sauberes Stoppen, Grenzen für Intervall/Timeout, geänderte Namen bleiben erhalten, common.docs; davor 0.1.8: Rolle switch für summary.newActivity); von Alex getestet, läuft mit Token inkl. privater Repos
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository
@@ -49,4 +49,4 @@ Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-ada
 ## Offen / zu prüfen
 - Ob `system.repositories` wirklich das Feld `stat` liefert – sonst greifen die Badges
 - Token für private Repos: fine-grained, All repositories UND Rechte Actions/Contents/Issues/Pull requests (read-only) – ohne Rechte bleiben private Repos unsichtbar (in README und Konfiguration beschrieben)
-- Aufnahme ins ioBroker-Repository (latest) beantragt am 2026-12-29: https://github.com/ioBroker/ioBroker.repositories/pull/7628 – Review steht aus; Objekt-Export nach 0.1.8 neu erstellen, private Repos vor dem Hochladen entfernen
+- Aufnahme ins ioBroker-Repository (latest) beantragt am 2026-12-29: https://github.com/ioBroker/ioBroker.repositories/pull/7628 – Review steht aus; Objekt-Export (0.1.8) ist im PR, private Repos vor jedem Hochladen entfernen
