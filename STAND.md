@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-29, Version 0.1.8 auf main, dev und npm (Rolle von summary.newActivity: switch statt indicator, da beschreibbar; HTML-Tabelle ohne Strich neben ⏳); von Alex getestet, läuft mit Token inkl. privater Repos
+Stand: 2026-12-29, Version 0.1.9 auf dev (zum Test; Korrekturen aus der Vorprüfung mit dem Review-Skill: Datenpunkte mit common.custom bleiben erhalten, sauberes Stoppen, Grenzen für Intervall/Timeout, Namen bleiben erhalten, common.docs); main und npm: 0.1.8
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository

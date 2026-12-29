@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "news": {
+      "0.1.9": {
+        "en": "Data points with custom settings (e.g. history) are kept when a repository is no longer watched; changed names are kept; adapter stops cleanly during an update",
+        "de": "Datenpunkte mit eigenen Einstellungen (z. B. History) bleiben erhalten, wenn ein Repository nicht mehr beobachtet wird; geänderte Namen bleiben erhalten; Adapter stoppt sauber während einer Abfrage",
+        "ru": "Точки данных с пользовательскими настройками (например, history) сохраняются, если репозиторий больше не отслеживается; изменённые имена сохраняются; адаптер корректно останавливается во время обновления",
+        "pt": "Os pontos de dados com definições próprias (p. ex. history) são mantidos quando um repositório deixa de ser observado; os nomes alterados são mantidos; o adaptador para corretamente durante uma atualização",
+        "nl": "Datapunten met eigen instellingen (bijv. history) blijven behouden als een repository niet meer wordt gevolgd; gewijzigde namen blijven behouden; adapter stopt netjes tijdens een update",
+        "fr": "Les points de données avec des réglages personnalisés (p. ex. history) sont conservés lorsqu'un dépôt n'est plus surveillé ; les noms modifiés sont conservés ; l'adaptateur s'arrête proprement pendant une mise à jour",
+        "it": "I punti dati con impostazioni personalizzate (ad es. history) vengono mantenuti quando un repository non è più osservato; i nomi modificati vengono mantenuti; l'adattatore si arresta correttamente durante un aggiornamento",
+        "es": "Los puntos de datos con ajustes propios (p. ej. history) se conservan cuando un repositorio deja de observarse; los nombres modificados se conservan; el adaptador se detiene correctamente durante una actualización",
+        "pl": "Punkty danych z własnymi ustawieniami (np. history) są zachowywane, gdy repozytorium nie jest już obserwowane; zmienione nazwy są zachowywane; adapter zatrzymuje się poprawnie podczas aktualizacji",
+        "uk": "Точки даних із власними налаштуваннями (наприклад, history) зберігаються, якщо репозиторій більше не відстежується; змінені назви зберігаються; адаптер коректно зупиняється під час оновлення",
+        "zh-cn": "当仓库不再被监视时，保留带有自定义设置（例如 history）的数据点；保留用户修改的名称；适配器在更新过程中可正常停止"
+      },
       "0.1.8": {
         "en": "Data point summary.newActivity has the correct role (switch), because it can be written to confirm; HTML table: no dash next to ⏳",
         "de": "Datenpunkt summary.newActivity hat die richtige Rolle (switch), da er zum Quittieren beschrieben wird; HTML-Tabelle: kein Strich mehr neben ⏳",
@@ -80,19 +93,6 @@
         "pl": "Tabele (JSON i HTML) zachowują kolejność tabeli w konfiguracji; wczytywanie repozytoriów zachowuje tę kolejność",
         "uk": "Таблиці (JSON і HTML) дотримуються порядку таблиці в налаштуваннях; завантаження репозиторіїв зберігає цей порядок",
         "zh-cn": "表格（JSON 和 HTML）按配置中表格的顺序排列；载入仓库时保留该顺序"
-      },
-      "0.1.2": {
-        "en": "summary.json: new field downloadsLatest for repositories without installation count (option); missing values shown as dash instead of null",
-        "de": "summary.json: neues Feld downloadsLatest bei Repositories ohne Installationszahl (Option); fehlende Werte als Strich statt null",
-        "ru": "summary.json: новое поле downloadsLatest для репозиториев без числа установок (опция); отсутствующие значения показаны прочерком вместо null",
-        "pt": "summary.json: novo campo downloadsLatest para repositórios sem número de instalações (opção); valores em falta mostrados como traço em vez de null",
-        "nl": "summary.json: nieuw veld downloadsLatest voor repositories zonder aantal installaties (optie); ontbrekende waarden als streepje in plaats van null",
-        "fr": "summary.json : nouveau champ downloadsLatest pour les dépôts sans nombre d'installations (option) ; valeurs manquantes affichées par un tiret au lieu de null",
-        "it": "summary.json: nuovo campo downloadsLatest per i repository senza numero di installazioni (opzione); valori mancanti mostrati con un trattino invece di null",
-        "es": "summary.json: nuevo campo downloadsLatest para repositorios sin número de instalaciones (opción); valores ausentes como guion en lugar de null",
-        "pl": "summary.json: nowe pole downloadsLatest dla repozytoriów bez liczby instalacji (opcja); brakujące wartości jako kreska zamiast null",
-        "uk": "summary.json: нове поле downloadsLatest для репозиторіїв без кількості встановлень (опція); відсутні значення показано рискою замість null",
-        "zh-cn": "summary.json：无安装数的仓库新增字段 downloadsLatest（可选）；缺失值显示为短横线而非 null"
       }
     },
     "titleLang": {
@@ -136,6 +136,10 @@
     "icon": "github-status.png",
     "extIcon": "https://raw.githubusercontent.com/AlPi-BRV/ioBroker.github-status/main/admin/github-status.png",
     "readme": "https://github.com/AlPi-BRV/ioBroker.github-status/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "docs/de/README.md"
+    },
     "loglevel": "info",
     "mode": "daemon",
     "type": "misc-data",

@@ -17,6 +17,8 @@ class FakeAdapter {
         this.states = {};
         this.logs = [];
         this.deleted = [];
+        this.custom = [];
+        this.extended = [];
         this.delays = [];
         const add = level => text => this.logs.push(`${level}: ${text}`);
         this.log = { debug: () => {}, info: add('info'), warn: add('warn'), error: add('error') };
@@ -40,8 +42,18 @@ class FakeAdapter {
     async setStateChangedAsync(id, st) {
         this.states[id] = st.val;
     }
-    async extendObjectAsync() {}
-    async getObjectViewAsync() {
+    async extendObjectAsync(id, obj, options) {
+        this.extended.push({ id, options });
+    }
+    async getObjectViewAsync(design, type, range) {
+        if (type === 'state') {
+            return {
+                rows: this.custom
+                    .map(id => `${this.namespace}.${id}`)
+                    .filter(id => id.startsWith(range.startkey))
+                    .map(id => ({ id, value: { common: { custom: { 'history.0': { enabled: true } } } } })),
+            };
+        }
         const ids = new Set(
             Object.keys(this.states)
                 .filter(k => k.startsWith('repos.'))
@@ -205,6 +217,60 @@ describe('main.js', () => {
         await a.poll();
         assert.deepStrictEqual(a.deleted, ['repos.r01']);
         assert.strictEqual(rows(a).length, 2);
+    });
+
+    it('keeps data points with custom settings of repositories that are gone', async () => {
+        const a = await start(3, 5000, { token: 'x' });
+        a.custom = ['repos.r01.stars'];
+        gh.repos = ['r00'];
+        await a.poll();
+        await a.poll();
+        assert.deepStrictEqual([...new Set(a.deleted)], ['repos.r02']);
+        assert.strictEqual(a.logs.filter(l => l.startsWith('warn') && l.includes('r01')).length, 1);
+    });
+
+    it('keeps names changed by the user', async () => {
+        const a = await start(1, 5000, { token: 'x' });
+        assert.ok(a.extended.length > 0);
+        assert.ok(a.extended.every(e => e.options.preserve.common.includes('name')));
+    });
+
+    it('limits interval and timeout from the configuration', async () => {
+        const a = await start(1, 5000, { token: 'x', interval: 1e9, timeout: 1e9 });
+        assert.strictEqual(a.delays.at(-1), 1440 * 60 * 1000);
+        assert.strictEqual(a.github.http.timeout, 120 * 1000);
+        const b = await start(1, 5000, { token: 'x', interval: -5, timeout: 'abc' });
+        assert.strictEqual(b.delays.at(-1), 30 * 60 * 1000);
+        assert.strictEqual(b.github.http.timeout, 15 * 1000);
+    });
+
+    it('stops quietly during a running update', async () => {
+        const a = await start(3, 5000, { token: 'x' });
+        const timers = a.delays.length;
+        const logs = a.logs.length;
+        const running = a.update();
+        let done = 0;
+        a.onUnload(() => done++);
+        a.setStateAsync = async () => {
+            throw new Error('Connection is closed');
+        };
+        await running;
+        assert.strictEqual(done, 1);
+        assert.strictEqual(a.delays.length, timers);
+        assert.strictEqual(a.logs.length, logs);
+        assert.strictEqual(a.github.http.controller.signal.aborted, true);
+    });
+
+    it('goes on with the next update if writing fails', async () => {
+        const a = await start(1, 5000, { token: 'x' });
+        const timers = a.delays.length;
+        a.setStateAsync = async () => {
+            throw new Error('write error');
+        };
+        await a.update();
+        assert.strictEqual(a.busy, false);
+        assert.strictEqual(a.delays.length, timers + 1);
+        assert.ok(a.logs.at(-1).includes('write error'));
     });
 
     it('gives no wrong warning for the token of an organisation member', async () => {

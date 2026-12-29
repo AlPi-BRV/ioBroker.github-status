@@ -24,7 +24,7 @@ Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adap
 - **ioBroker-Adapter** (Repositories mit dem Namen `ioBroker.<name>`, automatisch erkannt):
   Version und Downloads auf **npm**, **aktive Installationen** und die Version im **Stable-Repository**
 - **Zusammenfassung** über alle Repositories und fertige **HTML-Tabelle für die VIS**
-- Neue Repositories erscheinen automatisch, gelöschte verschwinden
+- Neue Repositories erscheinen automatisch, gelöschte verschwinden (Datenpunkte mit eigenen Einstellungen wie History bleiben erhalten)
 - Nur lesend – der Adapter ändert nichts auf GitHub
 
 ## Konfiguration

@@ -13,7 +13,7 @@
 <a href="https://buymeacoffee.com/alpi_brv"><img src="admin/coffee.png" alt="Buy me a coffee" width="200" height="50"></a>
 <a href="https://paypal.me/AlPiBRV"><img src="admin/paypal.png" alt="Coffee via PayPal" width="200" height="50"></a>
 
-Shows the state of your **GitHub repositories** in ioBroker – made for adapter developers and everybody who publishes projects on GitHub.
+Shows the state of your repositories on **[GitHub](https://github.com)** in ioBroker – made for adapter developers and everybody who publishes projects on GitHub.
 
 🇩🇪 **[Deutsche Anleitung](docs/de/README.md)**
 
@@ -28,7 +28,7 @@ Shows the state of your **GitHub repositories** in ioBroker – made for adapter
   read directly from [ioBroker.repositories](https://github.com/ioBroker/ioBroker.repositories) on GitHub, so a merged pull request shows up within minutes –
   and **open pull requests** there (e.g. a pending request for stable)
 - **Summary** over all repositories and a ready-made **HTML table for VIS**
-- New repositories appear automatically, deleted ones disappear
+- New repositories appear automatically, deleted ones disappear (data points with custom settings such as history are kept)
 - Only reads – the adapter never changes anything on GitHub
 
 ## Configuration
@@ -141,12 +141,23 @@ Single values (e.g. `repos.ioBroker_violet.issues`) can be used with every numbe
 
 Install the adapter in the ioBroker admin under **Adapters**.
 
+## Trademarks
+
+GitHub is a trademark of GitHub, Inc. This adapter is not affiliated with or endorsed by GitHub.
+
 ## Changelog
 
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.9 (2026-12-29)
+- Data points of repositories that are no longer watched are kept if they have custom settings (e.g. history, InfluxDB, SQL); the log says so
+- Names of data points changed by the user are kept after a restart of the adapter
+- Stopping the adapter cancels a running update cleanly; an error while writing no longer stops the updates
+- Update interval and timeout are limited in the code as well, not only on the settings page
+- German documentation is linked in ioBroker (`common.docs`), sections of the README in the recommended order
+
 ### 0.1.8 (2026-12-29)
 - `summary.newActivity` has the role `switch` (it is writable for confirming; the role `indicator` is only for read-only data points)
 - HTML table: no dash next to ⏳ if a pull request to stable or latest is open
@@ -187,10 +198,6 @@ Install the adapter in the ioBroker admin under **Adapters**.
 - First version: open issues and pull requests, releases with downloads, GitHub Actions, npm downloads, adapter installations and stable version; summary as JSON and HTML table for VIS; notification on new issues/PRs
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
-
-## Trademarks
-
-GitHub is a trademark of GitHub, Inc. This adapter is not affiliated with or endorsed by GitHub.
 
 ## License
 

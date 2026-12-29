@@ -18,9 +18,19 @@ const { RepoLists, repoStatus } = require('./lib/repolists');
 const { REPO_STATES, SUMMARY_STATES, CHANNELS, TOP, common } = require('./lib/datapoints');
 const { summaryRows, summaryHtml } = require('./lib/render');
 const { sortByTable } = require('./lib/order');
-const { MIN_INTERVAL_NO_TOKEN, requestsPerUpdate, minIntervalNoToken, tokenHint } = require('./lib/limits');
+const {
+    MIN_INTERVAL,
+    MIN_INTERVAL_NO_TOKEN,
+    MAX_INTERVAL,
+    MIN_TIMEOUT,
+    MAX_TIMEOUT,
+    MAX_DELAY,
+    limited,
+    requestsPerUpdate,
+    minIntervalNoToken,
+    tokenHint,
+} = require('./lib/limits');
 
-const MIN_INTERVAL = 5; // minutes
 const REFRESH_PAUSE = 60 * 1000; // manual refresh at most once per minute
 const STATS_INTERVAL = 6 * 60 * 60 * 1000; // npm/ioBroker statistics change slowly
 
@@ -34,6 +44,8 @@ class GithubStatus extends utils.Adapter {
         this.on('unload', this.onUnload.bind(this));
         this.timer = null;
         this.busy = false;
+        /** the adapter is stopping */
+        this.unloading = false;
         this.lastRun = 0;
         this.blockedUntil = 0;
         this.tokenChecked = false;
@@ -43,6 +55,8 @@ class GithubStatus extends utils.Adapter {
         this.pending = new Set();
         /** object ids created in this run of the adapter */
         this.created = new Set();
+        /** repositories that are no longer watched but have custom settings (e.g. history) – kept, reported once */
+        this.kept = new Set();
         /** adapter statistics cache: name → {time, data} */
         this.statsCache = new Map();
         /** known open issue/PR numbers per repository (for "new activity") */
@@ -53,13 +67,13 @@ class GithubStatus extends utils.Adapter {
     async onReady() {
         const c = this.config;
         this.owner = String(c.owner || '').trim();
-        this.interval = Math.max(Number(c.interval) || 30, c.token ? MIN_INTERVAL : MIN_INTERVAL_NO_TOKEN);
+        this.interval = limited(c.interval, 30, c.token ? MIN_INTERVAL : MIN_INTERVAL_NO_TOKEN, MAX_INTERVAL);
         if (!c.token && Number(c.interval) < MIN_INTERVAL_NO_TOKEN) {
             this.log.warn(
                 `Without a GitHub token the interval is at least ${MIN_INTERVAL_NO_TOKEN} minutes (GitHub allows only 60 requests per hour without token)`,
             );
         }
-        const timeout = Math.max(Number(c.timeout) || 15, 3) * 1000;
+        const timeout = limited(c.timeout, 15, MIN_TIMEOUT, MAX_TIMEOUT) * 1000;
         this.github = new GitHub({
             token: c.token || '',
             timeout,
@@ -98,17 +112,31 @@ class GithubStatus extends utils.Adapter {
         this.log.info(
             `Watching repositories of "${this.owner}" every ${this.interval} min ${c.token ? 'with' : 'without'} token`,
         );
-        await this.poll();
+        await this.update();
+    }
+
+    /** Update that never rejects (called by timer, start and button) */
+    async update() {
+        try {
+            await this.poll();
+        } catch (e) {
+            if (!this.unloading) {
+                this.log.error(`Update failed: ${e.message}`);
+            }
+        }
     }
 
     schedule() {
+        if (this.unloading) {
+            return;
+        }
         this.timer && this.clearTimeout(this.timer);
         let delay = (this.effective || this.interval) * 60 * 1000;
         if (this.blockedUntil > Date.now()) {
             // continue directly after the reset of the rate limit
             delay = this.blockedUntil - Date.now() + 5000;
         }
-        this.timer = this.setTimeout(() => this.poll(), delay);
+        this.timer = this.setTimeout(() => this.update(), Math.min(delay, MAX_DELAY));
     }
 
     /**
@@ -195,7 +223,7 @@ class GithubStatus extends utils.Adapter {
     }
 
     async poll() {
-        if (this.busy) {
+        if (this.busy || this.unloading) {
             return;
         }
         if (this.blockedUntil > Date.now()) {
@@ -242,6 +270,9 @@ class GithubStatus extends utils.Adapter {
                     infos.push(info);
                     loaded++;
                 } catch (e) {
+                    if (this.unloading) {
+                        return;
+                    }
                     if (e instanceof RateLimitError) {
                         limit = e;
                         this.pending.add(repo.full_name);
@@ -271,6 +302,9 @@ class GithubStatus extends utils.Adapter {
                 `${loaded} repositories updated, ${h.requests} requests so far (${h.notModified} unchanged)`,
             );
         } catch (e) {
+            if (this.unloading) {
+                return;
+            }
             if (e instanceof RateLimitError) {
                 this.blockedUntil = e.reset;
                 this.log.warn(
@@ -282,11 +316,12 @@ class GithubStatus extends utils.Adapter {
             await this.setStateAsync('info.connection', false, true);
             await this.setStateAsync('info.lastError', e.message, true);
         } finally {
-            if (this.github.rate.remaining !== null) {
-                await this.setStateAsync('info.rateLimit', this.github.rate.remaining, true);
-            }
+            // first the timer, so that an error while writing never stops the updates
             this.busy = false;
             this.schedule();
+            if (this.github.rate.remaining !== null && !this.unloading) {
+                await this.setStateAsync('info.rateLimit', this.github.rate.remaining, true);
+            }
         }
     }
 
@@ -459,7 +494,7 @@ class GithubStatus extends utils.Adapter {
     }
 
     /**
-     * Create an object once per adapter run (names are updated on every start).
+     * Create or update an object once per adapter run. A name changed by the user is kept.
      *
      * @param {string} id relative id
      * @param {'channel'|'state'} type object type
@@ -469,7 +504,7 @@ class GithubStatus extends utils.Adapter {
         if (this.created.has(id)) {
             return;
         }
-        await this.extendObjectAsync(id, { type, common: commonObj, native: {} });
+        await this.extendObjectAsync(id, { type, common: commonObj, native: {} }, { preserve: { common: ['name'] } });
         this.created.add(id);
     }
 
@@ -544,7 +579,23 @@ class GithubStatus extends utils.Adapter {
     }
 
     /**
+     * Has the user custom settings (history, InfluxDB, SQL …) for a data point of this repository?
+     *
+     * @param {string} id repository id
+     * @returns {Promise<boolean>} true if there are any
+     */
+    async hasCustom(id) {
+        const prefix = `${this.namespace}.repos.${id}.`;
+        const states = await this.getObjectViewAsync('system', 'state', {
+            startkey: prefix,
+            endkey: `${prefix}\u9999`,
+        });
+        return states.rows.some(r => Object.keys(r.value?.common?.custom || {}).length > 0);
+    }
+
+    /**
      * Remove repositories that are no longer selected or no longer exist.
+     * Repositories with custom settings are kept, as these settings would be lost.
      *
      * @param {string[]} ids current repository ids
      */
@@ -554,9 +605,19 @@ class GithubStatus extends utils.Adapter {
             startkey: prefix,
             endkey: `${prefix}\u9999`,
         });
+        ids.forEach(id => this.kept.delete(id));
         for (const row of objs.rows) {
             const rest = row.id.substring(prefix.length);
             if (rest.includes('.') || ids.includes(rest)) {
+                continue;
+            }
+            if (await this.hasCustom(rest)) {
+                if (!this.kept.has(rest)) {
+                    this.kept.add(rest);
+                    this.log.warn(
+                        `Repository ${rest} is no longer watched – data points kept because of custom settings (e.g. history), please delete them manually if they are no longer needed`,
+                    );
+                }
                 continue;
             }
             this.log.info(`Repository ${rest} is no longer watched – data points removed`);
@@ -651,7 +712,7 @@ class GithubStatus extends utils.Adapter {
             this.statsCache.clear();
             this.repoLists.clear();
             this.pending.clear();
-            await this.poll();
+            await this.update();
         }
     }
 
@@ -699,9 +760,13 @@ class GithubStatus extends utils.Adapter {
     /** @param {() => void} callback done */
     onUnload(callback) {
         try {
+            this.unloading = true;
             this.timer && this.clearTimeout(this.timer);
-            callback();
+            this.github && this.github.http.abort();
+            this.stats && this.stats.http.abort();
         } catch {
+            // nothing to do, the adapter stops anyway
+        } finally {
             callback();
         }
     }
