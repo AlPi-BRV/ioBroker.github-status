@@ -4,17 +4,17 @@
     "version": "0.1.8",
     "news": {
       "0.1.8": {
-        "en": "Data point summary.newActivity has the correct role (switch), because it can be written to confirm",
-        "de": "Datenpunkt summary.newActivity hat die richtige Rolle (switch), da er zum Quittieren beschrieben wird",
-        "ru": "Точка данных summary.newActivity имеет правильную роль (switch), так как она записывается для подтверждения",
-        "pt": "O ponto de dados summary.newActivity tem a função correta (switch), pois é escrito para confirmar",
-        "nl": "Datapunt summary.newActivity heeft de juiste rol (switch), omdat het wordt beschreven om te bevestigen",
-        "fr": "Le point de données summary.newActivity a le bon rôle (switch), car il est écrit pour confirmer",
-        "it": "Il punto dati summary.newActivity ha il ruolo corretto (switch), perché viene scritto per confermare",
-        "es": "El punto de datos summary.newActivity tiene el rol correcto (switch), ya que se escribe para confirmar",
-        "pl": "Punkt danych summary.newActivity ma właściwą rolę (switch), ponieważ jest zapisywany w celu potwierdzenia",
-        "uk": "Точка даних summary.newActivity має правильну роль (switch), оскільки вона записується для підтвердження",
-        "zh-cn": "数据点 summary.newActivity 使用正确的角色 (switch)，因为它可写入以进行确认"
+        "en": "Data point summary.newActivity has the correct role (switch), because it can be written to confirm; HTML table: no dash next to ⏳",
+        "de": "Datenpunkt summary.newActivity hat die richtige Rolle (switch), da er zum Quittieren beschrieben wird; HTML-Tabelle: kein Strich mehr neben ⏳",
+        "ru": "Точка данных summary.newActivity имеет правильную роль (switch), так как она записывается для подтверждения; HTML-таблица: без прочерка рядом с ⏳",
+        "pt": "O ponto de dados summary.newActivity tem a função correta (switch), pois é escrito para confirmar; Tabela HTML: sem traço ao lado de ⏳",
+        "nl": "Datapunt summary.newActivity heeft de juiste rol (switch), omdat het wordt beschreven om te bevestigen; HTML-tabel: geen streepje meer naast ⏳",
+        "fr": "Le point de données summary.newActivity a le bon rôle (switch), car il est écrit pour confirmer; Tableau HTML : plus de tiret à côté de ⏳",
+        "it": "Il punto dati summary.newActivity ha il ruolo corretto (switch), perché viene scritto per confermare; Tabella HTML: nessun trattino accanto a ⏳",
+        "es": "El punto de datos summary.newActivity tiene el rol correcto (switch), ya que se escribe para confirmar; Tabla HTML: sin guion junto a ⏳",
+        "pl": "Punkt danych summary.newActivity ma właściwą rolę (switch), ponieważ jest zapisywany w celu potwierdzenia; Tabela HTML: bez kreski obok ⏳",
+        "uk": "Точка даних summary.newActivity має правильну роль (switch), оскільки вона записується для підтвердження; HTML-таблиця: без риски поруч із ⏳",
+        "zh-cn": "数据点 summary.newActivity 使用正确的角色 (switch)，因为它可写入以进行确认；HTML 表格：⏳ 旁不再显示短横线"
       },
       "0.1.7": {
         "en": "Without token the interval adapts to the number of repositories; tables are also written when the rate limit is reached; clear hints if GitHub rejects the token",

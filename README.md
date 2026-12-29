@@ -149,6 +149,7 @@ Install the adapter in the ioBroker admin under **Adapters**.
 -->
 ### 0.1.8 (2026-12-29)
 - `summary.newActivity` has the role `switch` (it is writable for confirming; the role `indicator` is only for read-only data points)
+- HTML table: no dash next to ⏳ if a pull request to stable or latest is open
 
 ### 0.1.7 (2026-12-22)
 - Without token the interval is extended automatically so that many repositories stay within the limit of GitHub (60 requests per hour)

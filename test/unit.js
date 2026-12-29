@@ -491,6 +491,35 @@ describe('lib/repolists', () => {
         await assert.rejects(() => empty.get());
     });
 
+    it('shows no dash next to the mark of an open pull request', () => {
+        const table = adapter =>
+            summaryHtml(
+                [
+                    {
+                        name: 'ioBroker.test',
+                        url: 'x',
+                        private: false,
+                        issues: 0,
+                        pulls: 0,
+                        stars: 0,
+                        release: { version: 'v1.0.0', downloads: 0 },
+                        ci: { status: 'success', failed: [], url: '' },
+                        adapter: { name: 'test', npm: '1.0.0', npmWeek: 1, installed: 1, ...adapter },
+                    },
+                ],
+                { lang: 'de' },
+            );
+        // [stable, latest] of the first row as plain text
+        const cells = html =>
+            [...html.matchAll(/<td[^>]*>(.*?)<\/td>/g)].slice(-2).map(m => m[1].replace(/<[^>]+>/g, ''));
+        const pr = target => ({ number: 1, title: 'Add test', url: 'https://pr', target });
+        assert.deepStrictEqual(cells(table({ stable: null, inLatest: false })), ['–', '–']);
+        assert.deepStrictEqual(cells(table({ stable: null, inLatest: null })), ['–', '–']);
+        assert.deepStrictEqual(cells(table({ stable: null, inLatest: false, pr: pr('latest') })), ['–', '⏳']);
+        assert.deepStrictEqual(cells(table({ stable: null, inLatest: true, pr: pr('stable') })), ['⏳', '✓']);
+        assert.deepStrictEqual(cells(table({ stable: '0.9.0', inLatest: true, pr: pr('stable') })), ['0.9.0 ⏳', '✓']);
+    });
+
     it('shows stable, latest and open pull requests in the HTML table', () => {
         const base = {
             name: 'ioBroker.violet',
