@@ -15,6 +15,8 @@
 
 Shows the state of your repositories on **[GitHub](https://github.com)** in ioBroker – made for adapter developers and everybody who publishes projects on GitHub.
 
+![HTML table of the adapter in VIS](docs/img/vis-table.png)
+
 🇩🇪 **[Deutsche Anleitung](docs/de/README.md)**
 
 ## Features

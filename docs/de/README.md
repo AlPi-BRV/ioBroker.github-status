@@ -13,6 +13,8 @@
 
 Zeigt den Stand deiner **GitHub-Repositories** in ioBroker – gedacht für Adapter-Entwickler und alle, die Projekte auf GitHub veröffentlichen.
 
+![HTML-Tabelle des Adapters in der VIS](../img/vis-tabelle.png)
+
 🇬🇧 [English README](../../README.md) · Änderungen: [Changelog](../../README.md#changelog)
 
 ## Funktionen
