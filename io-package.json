@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "github-status",
-    "version": "0.1.9",
+    "version": "0.1.10",
     "news": {
+      "0.1.10": {
+        "en": "New data points info.interval (update interval in use) and info.nextUpdate (time of the next update)",
+        "de": "Neue Datenpunkte info.interval (tatsächlich verwendetes Abfrageintervall) und info.nextUpdate (Zeitpunkt der nächsten Abfrage)",
+        "ru": "Новые точки данных info.interval (используемый интервал обновления) и info.nextUpdate (время следующего обновления)",
+        "pt": "Novos pontos de dados info.interval (intervalo de atualização em uso) e info.nextUpdate (hora da próxima atualização)",
+        "nl": "Nieuwe datapunten info.interval (gebruikt update-interval) en info.nextUpdate (tijdstip van de volgende update)",
+        "fr": "Nouveaux points de données info.interval (intervalle de mise à jour utilisé) et info.nextUpdate (heure de la prochaine mise à jour)",
+        "it": "Nuovi punti dati info.interval (intervallo di aggiornamento in uso) e info.nextUpdate (ora del prossimo aggiornamento)",
+        "es": "Nuevos puntos de datos info.interval (intervalo de actualización en uso) e info.nextUpdate (hora de la próxima actualización)",
+        "pl": "Nowe punkty danych info.interval (używany interwał aktualizacji) i info.nextUpdate (czas następnej aktualizacji)",
+        "uk": "Нові точки даних info.interval (використовуваний інтервал оновлення) та info.nextUpdate (час наступного оновлення)",
+        "zh-cn": "新增数据点 info.interval（实际使用的更新间隔）和 info.nextUpdate（下次更新时间）"
+      },
       "0.1.9": {
         "en": "Data points with custom settings (e.g. history) are kept when a repository is no longer watched; changed names are kept; adapter stops cleanly during an update",
         "de": "Datenpunkte mit eigenen Einstellungen (z. B. History) bleiben erhalten, wenn ein Repository nicht mehr beobachtet wird; geänderte Namen bleiben erhalten; Adapter stoppt sauber während einer Abfrage",
@@ -80,19 +93,6 @@
         "pl": "Tabela HTML: dla repozytoriów bez liczby instalacji kolumna Instalacje pokazuje pobrania najnowszego wydania (oznaczone ⬇)",
         "uk": "HTML-таблиця: для репозиторіїв без кількості встановлень у стовпці «Встановлення» показано завантаження останнього релізу (позначка ⬇)",
         "zh-cn": "HTML 表格：无安装数的仓库在“安装数”列中显示最新发布的下载量（以 ⬇ 标记）"
-      },
-      "0.1.3": {
-        "en": "Tables (JSON and HTML) follow the order of the table in the configuration; loading the repositories keeps this order",
-        "de": "Tabellen (JSON und HTML) folgen der Reihenfolge der Tabelle in der Konfiguration; „Repositories laden“ behält diese Reihenfolge bei",
-        "ru": "Таблицы (JSON и HTML) следуют порядку таблицы в настройках; загрузка репозиториев сохраняет этот порядок",
-        "pt": "As tabelas (JSON e HTML) seguem a ordem da tabela na configuração; carregar os repositórios mantém essa ordem",
-        "nl": "Tabellen (JSON en HTML) volgen de volgorde van de tabel in de configuratie; repositories laden behoudt deze volgorde",
-        "fr": "Les tableaux (JSON et HTML) suivent l'ordre du tableau de la configuration ; le chargement des dépôts conserve cet ordre",
-        "it": "Le tabelle (JSON e HTML) seguono l'ordine della tabella nella configurazione; il caricamento dei repository mantiene quest'ordine",
-        "es": "Las tablas (JSON y HTML) siguen el orden de la tabla de la configuración; cargar los repositorios mantiene ese orden",
-        "pl": "Tabele (JSON i HTML) zachowują kolejność tabeli w konfiguracji; wczytywanie repozytoriów zachowuje tę kolejność",
-        "uk": "Таблиці (JSON і HTML) дотримуються порядку таблиці в налаштуваннях; завантаження репозиторіїв зберігає цей порядок",
-        "zh-cn": "表格（JSON 和 HTML）按配置中表格的顺序排列；载入仓库时保留该顺序"
       }
     },
     "titleLang": {
@@ -253,6 +253,55 @@
           "zh-cn": "上次成功更新"
         },
         "type": "number",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.nextUpdate",
+      "type": "state",
+      "common": {
+        "role": "value.time",
+        "name": {
+          "en": "Next update",
+          "de": "Nächste Abfrage",
+          "ru": "Следующее обновление",
+          "pt": "Próxima atualização",
+          "nl": "Volgende update",
+          "fr": "Prochaine mise à jour",
+          "it": "Prossimo aggiornamento",
+          "es": "Próxima actualización",
+          "pl": "Następna aktualizacja",
+          "uk": "Наступне оновлення",
+          "zh-cn": "下次更新"
+        },
+        "type": "number",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.interval",
+      "type": "state",
+      "common": {
+        "role": "value.interval",
+        "name": {
+          "en": "Update interval in use",
+          "de": "Verwendetes Abfrageintervall",
+          "ru": "Используемый интервал обновления",
+          "pt": "Intervalo de atualização em uso",
+          "nl": "Gebruikt update-interval",
+          "fr": "Intervalle de mise à jour utilisé",
+          "it": "Intervallo di aggiornamento in uso",
+          "es": "Intervalo de actualización en uso",
+          "pl": "Używany interwał aktualizacji",
+          "uk": "Використовуваний інтервал оновлення",
+          "zh-cn": "实际使用的更新间隔"
+        },
+        "type": "number",
+        "unit": "min",
         "read": true,
         "write": false
       },

@@ -51,6 +51,8 @@ class GithubStatus extends utils.Adapter {
         this.tokenChecked = false;
         /** interval in use (without token longer with many repositories) */
         this.effective = 0;
+        /** time of the next update (ms), set by schedule() */
+        this.nextRun = 0;
         /** repositories that could not be loaded because of the rate limit – the next run loads only these */
         this.pending = new Set();
         /** object ids created in this run of the adapter */
@@ -136,7 +138,15 @@ class GithubStatus extends utils.Adapter {
             // continue directly after the reset of the rate limit
             delay = this.blockedUntil - Date.now() + 5000;
         }
-        this.timer = this.setTimeout(() => this.update(), Math.min(delay, MAX_DELAY));
+        delay = Math.min(delay, MAX_DELAY);
+        this.nextRun = Date.now() + delay;
+        this.timer = this.setTimeout(() => this.update(), delay);
+    }
+
+    /** Data points with the interval in use and the time of the next update (e.g. for a display in VIS) */
+    async writeSchedule() {
+        await this.setStateChangedAsync('info.interval', { val: this.effective || this.interval, ack: true });
+        await this.setStateAsync('info.nextUpdate', this.nextRun, true);
     }
 
     /**
@@ -228,6 +238,7 @@ class GithubStatus extends utils.Adapter {
         }
         if (this.blockedUntil > Date.now()) {
             this.schedule();
+            await this.writeSchedule();
             return;
         }
         this.busy = true;
@@ -319,8 +330,11 @@ class GithubStatus extends utils.Adapter {
             // first the timer, so that an error while writing never stops the updates
             this.busy = false;
             this.schedule();
-            if (this.github.rate.remaining !== null && !this.unloading) {
-                await this.setStateAsync('info.rateLimit', this.github.rate.remaining, true);
+            if (!this.unloading) {
+                await this.writeSchedule();
+                if (this.github.rate.remaining !== null) {
+                    await this.setStateAsync('info.rateLimit', this.github.rate.remaining, true);
+                }
             }
         }
     }

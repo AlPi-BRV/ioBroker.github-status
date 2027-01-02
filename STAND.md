@@ -1,6 +1,6 @@
 # ioBroker.github-status – Arbeitsstand (Übergabe für neue Gespräche)
 
-Stand: 2026-12-29, Version 0.1.9 auf main, dev und npm (Korrekturen aus der Vorprüfung mit dem Review-Skill: Datenpunkte mit common.custom bleiben erhalten, sauberes Stoppen, Grenzen für Intervall/Timeout, geänderte Namen bleiben erhalten, common.docs; davor 0.1.8: Rolle switch für summary.newActivity); von Alex getestet, läuft mit Token inkl. privater Repos
+Stand: 2027-01-02, Version 0.1.10 auf dev (info.interval und info.nextUpdate, Issue #2), Test durch Alex steht aus; Version 0.1.9 auf main und npm (Korrekturen aus der Vorprüfung mit dem Review-Skill: Datenpunkte mit common.custom bleiben erhalten, sauberes Stoppen, Grenzen für Intervall/Timeout, geänderte Namen bleiben erhalten, common.docs; davor 0.1.8: Rolle switch für summary.newActivity); von Alex getestet, läuft mit Token inkl. privater Repos
 Repository: https://github.com/AlPi-BRV/ioBroker.github-status
 Autor: Alexander Pietz <alex@1-5worlds.de>
 Forum (Tester, seit 2026-12-04): https://forum.iobroker.net/topic/86015/test-adapter-github-status-0.1.x-status-github-repository

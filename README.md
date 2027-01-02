@@ -127,6 +127,9 @@ Fields of each repository in `summary.json`:
 
 Links are empty if there is no target (e.g. no release yet).
 
+`info.lastUpdate` is the time of the last successful update, `info.nextUpdate` the time of the next one.
+`info.interval` is the interval in use in minutes – without token it can be longer than the configured one (see [Requests](#requests)).
+
 `info.refresh` (button) updates at once, `info.lastError` shows the last error.
 
 ## VIS
@@ -153,6 +156,9 @@ GitHub is a trademark of GitHub, Inc. This adapter is not affiliated with or end
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.1.10 (2027-01-02)
+- New data points `info.interval` (update interval in use, in minutes) and `info.nextUpdate` (time of the next update) (#2)
+
 ### 0.1.9 (2026-12-29)
 - Data points of repositories that are no longer watched are kept if they have custom settings (e.g. history, InfluxDB, SQL); the log says so
 - Names of data points changed by the user are kept after a restart of the adapter
@@ -205,7 +211,7 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 MIT License
 
-Copyright (c) 2026 Alexander Pietz <alex@1-5worlds.de>
+Copyright (c) 2026-2027 Alexander Pietz <alex@1-5worlds.de>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

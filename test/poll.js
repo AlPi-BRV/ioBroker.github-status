@@ -149,6 +149,28 @@ describe('main.js', () => {
         assert.ok(a.logs.some(l => l.includes('every 60 instead of 30 min')));
     });
 
+    it('shows the interval in use and the time of the next update', async () => {
+        const near = (a, minutes) => Math.abs(a.states['info.nextUpdate'] - Date.now() - minutes * 60000) < 5000;
+        const a = await start(11, 60);
+        assert.strictEqual(a.states['info.interval'], 60, 'extended without token');
+        assert.ok(near(a, 60));
+        const b = await start(11, 5000, { token: 'x' });
+        assert.strictEqual(b.states['info.interval'], 30);
+        assert.ok(near(b, 30));
+        // limit reached: next update directly after the reset (in 10 min), the interval stays
+        gh.remaining = 0;
+        await b.poll();
+        assert.strictEqual(b.states['info.interval'], 30);
+        assert.ok(near(b, 10));
+        // failed update: the next one is still shown
+        const c = await start(1, 5000, { token: 'x' });
+        gh.error = { status: 500, body: {} };
+        c.states['info.nextUpdate'] = 0;
+        await c.poll();
+        assert.strictEqual(c.states['info.connection'], false);
+        assert.ok(near(c, 30));
+    });
+
     it('keeps the configured interval with token and few repositories', async () => {
         assert.strictEqual((await start(14, 5000, { token: 'x' })).delays.at(-1), 30 * 60 * 1000);
         assert.strictEqual((await start(5, 60)).delays.at(-1), 30 * 60 * 1000);

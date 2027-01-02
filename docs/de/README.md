@@ -102,6 +102,9 @@ Ab etwa 10 Repositories ist ein Token zu empfehlen.
 | `json` | Tabelle aller Repositories (für JSON-Tabellen-Widgets); mit der Option in der Konfiguration zusätzlich `downloadsLatest` (Downloads des neuesten Releases) bei Repositories ohne Installationszahl. Fehlende Werte erscheinen als `–` |
 | `html` | fertige Tabelle für die VIS; bei Repositories ohne Installationszahl stehen in der Spalte „Installationen“ die Downloads des neuesten Releases (⬇) |
 
+`info.lastUpdate` ist der Zeitpunkt der letzten erfolgreichen Abfrage, `info.nextUpdate` der Zeitpunkt der nächsten.
+`info.interval` ist das tatsächlich verwendete Intervall in Minuten – ohne Token kann es länger sein als eingestellt (siehe [Anfragen](#anfragen)).
+
 `info.refresh` (Knopf) aktualisiert sofort, `info.lastError` zeigt den letzten Fehler.
 
 ## VIS
